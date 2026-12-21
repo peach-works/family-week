@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Family week">
 <title>Family week</title>
 <meta name="claude:search" content="A shared family calendar with a weekly view, a month view and a list of what is coming up. People add all-day or timed events, choose who they are for, repeat them, and edit or delete one date or all of them, and filter by family member. Each person has a bold colour on a white wall-planner layout. Also known as a family planner or weekly organiser.">
@@ -20,24 +20,29 @@ button{cursor:pointer;font-weight:600}.go{background:var(--btn);color:var(--btnt
 <form id="login" hidden style="max-width:380px;margin:12vh auto"><h1>Family week</h1><p>Sign in with the email and password set up for you.</p><label>Email<input id="lemail" type="email" autocomplete="username" required></label><label>Password<input id="lpass" type="password" autocomplete="current-password" required></label><p id="lerr" role="alert"></p><button class="go">Sign in</button></form>
 <div id="app">
 <style>
-header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header h1{flex:1 1 260px}
-.row{margin:14px 0}.who{border:2px solid transparent;border-radius:99px}.who[aria-pressed=false]{background:transparent;color:var(--soft);border-color:var(--line)}
-#msg{color:var(--soft);min-height:22px;margin:0 0 8px}#msg button{margin-left:8px}
+main{padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+header,.row{display:flex;gap:6px;align-items:center}.row{flex-wrap:wrap;gap:8px;margin:14px 0}
+header{margin-bottom:8px}header h1{flex:1;font-size:24px}header button{width:44px;padding:0;font-size:18px;flex:none;border-color:transparent}#add{border-radius:50%;font-size:26px;line-height:1}
+.who{border:2px solid transparent;border-radius:99px}.who[aria-pressed=false]{background:transparent;color:var(--soft);border-color:var(--line)}
+#msg,#hid{color:var(--soft);margin:0 0 8px;font-size:15px}#msg:empty{display:none}#msg button{margin-left:8px}
 </style>
-<header><h1 id="title">This week</h1><button id="prev" aria-label="Previous">&#8592;</button><button id="now">Today</button><button id="next" aria-label="Next">&#8594;</button><button id="mode">Month</button><button id="add" class="go">Add event</button></header>
-<div class="row" id="people" aria-label="Show or hide people"></div>
-<p id="msg" role="status">Loading your calendar&hellip;</p>
+<header><h1 id="title">This week</h1><button id="prev" aria-label="Previous">&#8592;</button><button id="next" aria-label="Next">&#8594;</button><button id="add" class="go" aria-label="Add event">+</button></header>
+<p id="msg" role="status">Loading your calendar&hellip;</p><p id="hid" hidden>Some people are hidden. Change this under People.</p>
 <style>
-#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:4px solid var(--ink)}
-.day{border-right:1px solid var(--line);padding:8px 6px;min-height:330px}.day:last-child{border-right:0}.day.t{background:var(--today)}
-.dh{display:flex;justify-content:space-between;align-items:baseline;width:100%;background:none;border:0;padding:0 2px;text-align:left}.dh b{font-size:30px;font-weight:800;line-height:1.1}
-.ev{display:block;width:100%;text-align:left;border:0;padding:8px 9px;margin-top:6px;font-weight:600;line-height:1.25;overflow-wrap:break-word}.ev small{display:block;font-size:13px;font-weight:400}
-#grid.m .day{min-height:104px;border-bottom:1px solid var(--line)}#grid.m .day:nth-child(7n){border-right:0}#grid.m .dh b{font-size:18px}#grid.m .ev{padding:3px 6px;min-height:0;margin-top:3px;font-size:13px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grid.m .ev small{display:none}#grid.m .out{opacity:.45}
-@media(max-width:760px){#grid:not(.m){display:block}#grid:not(.m) .day{min-height:0;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:92px 1fr;gap:4px 10px;align-items:start}#grid:not(.m) .evs .ev:first-child{margin-top:0}#grid.m .day{min-height:72px;padding:4px 2px}#grid.m .dh{min-height:28px}#grid.m .dh span{display:none}#grid.m .ev{height:10px;padding:0;font-size:0}}
-#soon{list-style:none;margin:0;padding:0;border-top:4px solid var(--ink)}#soon li{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}#soon time{flex:0 0 104px;color:var(--soft)}#soon b{flex:1}.tag{border-radius:99px;padding:3px 11px;font-size:14px;font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{border:1px solid var(--line);border-radius:12px;padding:0 6px 6px;min-height:300px}.day.t{background:var(--today);border-color:transparent}
+.dh{display:flex;gap:6px;align-items:center;width:100%;background:none;border:0;padding:0 4px;text-align:left}.dh b{font-weight:800;font-size:18px}
+.ev{display:block;width:100%;text-align:left;border:0;padding:8px 10px;margin-top:6px;font-weight:600;line-height:1.25;overflow-wrap:break-word}.evs .ev:first-child{margin-top:0}.ev small{display:block;font-size:13px;font-weight:400}
+#grid.m{gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}#grid.m .day{min-height:104px;border-radius:0;border-width:0 1px 1px 0;border-color:var(--line);padding:0 3px 3px}#grid.m .dh{min-height:32px}#grid.m .dh b{font-size:16px}#grid.m .dh span{font-size:13px;color:var(--soft)}#grid.m .ev{padding:3px 6px;min-height:0;margin-top:3px;font-size:13px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grid.m .ev small{display:none}#grid.m .out{opacity:.45}
+@media(max-width:760px){#grid:not(.m){grid-template-columns:minmax(0,1fr)}#grid:not(.m) .day{min-height:0}#grid.m .day{min-height:84px}#grid.m .dh{flex-direction:column;gap:0;align-items:flex-start}#grid.m .ev{padding:2px 3px;text-overflow:clip}}
+#today,#pp{max-width:680px;margin:auto}#today h2,#pp h2{font-size:18px;margin:26px 0 6px}#today .ev{font-size:18px;padding:12px 14px}#today .ev small{font-size:15px}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}.list time{flex:0 0 96px;color:var(--soft);font-size:15px}.list b{flex:1}.tag{border-radius:99px;padding:3px 11px;font-size:14px;font-weight:600}
+nav{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;min-height:56px;padding:0;color:var(--soft);background:none;border-top:3px solid transparent}nav [aria-current]{color:var(--ink);border-top-color:var(--ink);font-weight:800}
 </style>
 <section id="grid" aria-label="Calendar"></section>
-<h2>Coming up</h2><ul id="soon"></ul>
+<section id="today" hidden><div id="tl"></div><h2>Coming up</h2><ul id="soon" class="list"></ul></section>
+<section id="pp" hidden><p>Each person's colour in the calendar. Tap a name to hide or show their events.</p><div class="row" id="people"></div><div class="row"><button id="rename">Edit names</button><button id="out">Sign out</button></div></section>
+<nav aria-label="Views"><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="today">Today</button><button data-v="people">People</button></nav>
 <style>
 dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 70px #0008}dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:4px;font-weight:400}.sw{display:flex;gap:10px;align-items:center}.sw input{width:24px;min-height:24px;accent-color:#0b62d6}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#fwho{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#err{color:light-dark(#b00020,#ff9aa8);margin:10px 0 0}
@@ -78,17 +83,20 @@ const when=({e,i})=>{const n=len(e);if(!e.time)return'';if(!n)return e.time+(e.e
 const chip=o=>`<button class="ev c${who(o.e)[0]}" data-id="${esc(o.e.id)}" data-k="${o.s}">${esc(o.e.title)}<small>${esc([when(o),label(o.e),o.e.priv&&'Private'].filter(Boolean).join(' · '))}</small></button>`;
 const pills=(at,on)=>names.map((x,i)=>x?`<button type="button" class="who c${i}" data-${at}="${i}" aria-pressed="${on(i)}">${esc(x)}</button>`:'').join('');
 function draw(){
-  const today=key(new Date()),m=mode==='month',first=m?mon(new Date(cur.getFullYear(),cur.getMonth(),1)):mon(cur);
+  const today=key(new Date()),m=mode==='month',cal=m||mode==='week',first=m?mon(new Date(cur.getFullYear(),cur.getMonth(),1)):mon(cur);
   const n=!m?7:plus(first,35).getMonth()===cur.getMonth()?42:35;
-  $('title').textContent=m?fmt(cur,{month:'long',year:'numeric'}):key(first)===key(mon(new Date()))?'This week':fmt(first,{day:'numeric',month:'short'})+' to '+fmt(plus(first,6),{day:'numeric',month:'short'});
-  $('mode').textContent=m?'Week':'Month';$('grid').className=m?'m':'';
-  $('grid').innerHTML=Array.from({length:n},(_,i)=>{const d=plus(first,i),k=key(d);
-    return `<div class="day${k===today?' t':''}${m&&d.getMonth()!==cur.getMonth()?' out':''}"><button class="dh" data-new="${k}" aria-label="Add event on ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}"><span>${fmt(d,{weekday:'short'})}</span><b>${d.getDate()}</b></button><div class="evs">${on(k).map(chip).join('')}</div></div>`}).join('');
-  $('people').innerHTML=pills('p',i=>!off.has(i))+'<button id="rename">Edit names</button>'+(store?.out?'<button id="out">Sign out</button>':'');
-  const out=[],seen=new Set();for(let i=0;i<60&&out.length<8;i++){const k=key(plus(new Date(),i));for(const o of on(k))if(!seen.has(o.e.id)){seen.add(o.e.id);out.push([o,k])}}
+  $('title').textContent=mode==='people'?'People':mode==='today'?fmt(new Date(),{weekday:'long',day:'numeric',month:'long'}):m?fmt(cur,{month:'long',year:'numeric'}):key(first)===key(mon(new Date()))?'This week':fmt(first,{day:'numeric',month:'short'})+' to '+fmt(plus(first,6),{day:'numeric',month:'short'});
+  $('prev').hidden=$('next').hidden=$('grid').hidden=!cal;$('today').hidden=mode!=='today';$('pp').hidden=mode!=='people';$('hid').hidden=!off.size||mode==='people';
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===mode?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('grid').className=m?'m':'';
+  if(cal)$('grid').innerHTML=Array.from({length:n},(_,i)=>{const d=plus(first,i),k=key(d);
+    return `<div class="day${k===today?' t':''}${m&&d.getMonth()!==cur.getMonth()?' out':''}"><button class="dh" data-new="${k}" aria-label="Add event on ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}">${m&&i>6?'':`<span>${fmt(d,{weekday:'short'})}</span>`}<b>${d.getDate()}</b></button><div class="evs">${on(k).map(chip).join('')}</div></div>`}).join('');
+  $('tl').innerHTML=on(today).map(chip).join('')||`<p>${loaded?'Nothing on today.':'Loading.'}</p>`;
+  $('people').innerHTML=pills('p',i=>!off.has(i));$('out').hidden=!store?.out;
+  const out=[],seen=new Set();for(let i=1;i<60&&out.length<8;i++){const k=key(plus(new Date(),i));for(const o of on(k))if(!seen.has(o.e.id)){seen.add(o.e.id);out.push([o,k])}}
   $('soon').innerHTML=out.map(([o,k])=>`<li><time>${fmt(par(k),{weekday:'short',day:'numeric',month:'short'})}</time><b>${esc(o.e.title)}${when(o)?', '+esc(when(o)):''}</b><span class="tag c${who(o.e)[0]}">${esc(label(o.e))}</span></li>`).join('')||`<li>${loaded?'Nothing in the next 60 days.':'Loading.'}</li>`;
 }
-function say(t,undo){$('msg').textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo()};$('msg').append(b)}}
+let hush;function say(t,undo){clearTimeout(hush);$('msg').textContent=t;if(undo||/^(Saved|Restored|Names)/.test(t))hush=setTimeout(()=>$('msg').textContent='',undo?10000:2500);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo()};$('msg').append(b)}}
 const drawWho=()=>$('fwho').innerHTML=pills('w',i=>pick.has(i));
 function sync(){const all=$('fall').checked,one=edit?.repeat&&$('fscope').value==='one';document.querySelectorAll('.tm').forEach(x=>x.hidden=all);$('repL').hidden=!!one;$('untilL').hidden=!!one||!$('frep').value}
 function dates(){const one=edit?.repeat&&$('fscope').value==='one',s=one?occ:edit?.date||occ;$('fdate').value=s;$('fend').value=key(plus(par(s),edit?len(edit):0))}
@@ -115,13 +123,14 @@ $('del').onclick=()=>{const e=edit,k=occ,back=()=>run(()=>store.set(e.id,strip(e
   else run(()=>store.del(e.id),`Deleted “${e.title}”.`,'err',back)};
 $('cancel').onclick=()=>$('dlg').close();$('ncancel').onclick=()=>$('names').close();
 $('fwho').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const n=+b.dataset.w;if(n===0)pick=new Set([0]);else{pick.delete(0);pick.has(n)?pick.delete(n):pick.add(n);if(!pick.size)pick.add(0)}drawWho()};
-$('people').onclick=e=>{if(e.target.id==='out')return store.out();if(e.target.id==='rename'){$('nl').innerHTML=names.map((x,i)=>`<label>${i?'Person '+i:'Whole family'}<input id="n${i}" maxlength="20" ${i?'':'required'} value="${esc(x)}"></label>`).join('');$('nerr').textContent='';$('names').showModal();return}
-  const b=e.target.closest('[data-p]');if(b){const n=+b.dataset.p;off.has(n)?off.delete(n):off.add(n);draw()}};
+$('out').onclick=()=>store?.out?.();
+$('rename').onclick=()=>{$('nl').innerHTML=names.map((x,i)=>`<label>${i?'Person '+i:'Whole family'}<input id="n${i}" maxlength="20" ${i?'':'required'} value="${esc(x)}"></label>`).join('');$('nerr').textContent='';$('names').showModal()};
+$('people').onclick=e=>{const b=e.target.closest('[data-p]');if(b){const n=+b.dataset.p;off.has(n)?off.delete(n):off.add(n);draw()}};
 $('nf').onsubmit=e=>{e.preventDefault();const l=names.map((x,i)=>$('n'+i).value.trim());run(()=>store.names(l),'Names saved.','nerr')};
-$('grid').onclick=e=>{const v=e.target.closest('[data-id]'),n=e.target.closest('[data-new]');if(v){const x=evs.find(q=>q.id===v.dataset.id);if(x)open(x,v.dataset.k)}else if(n)open(null,n.dataset.new)};
+$('grid').onclick=$('tl').onclick=e=>{const v=e.target.closest('[data-id]'),n=e.target.closest('[data-new]');if(v){const x=evs.find(q=>q.id===v.dataset.id);if(x)open(x,v.dataset.k)}else if(n)open(null,n.dataset.new)};
 $('add').onclick=()=>open(null,key(mode==='week'&&key(mon(cur))!==key(mon(new Date()))?mon(cur):new Date()));
 const step=n=>{cur=mode==='month'?new Date(cur.getFullYear(),cur.getMonth()+n,1):plus(cur,7*n);draw()};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('now').onclick=()=>{cur=new Date();draw()};$('mode').onclick=()=>{mode=mode==='week'?'month':'week';draw()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);document.querySelector('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;if(v===mode||v==='today')cur=new Date();mode=v;draw();scrollTo(0,0)};
 const gotEvents=l=>{if(!loaded)say('');loaded=true;evs=l.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));draw()},gotNames=n=>{if(Array.isArray(n)&&n[0]){names=fill(n);draw()}};
 const F=['fscope','ftitle','fdate','fend','ftime','fetime','frep','funtil','fnote'],hot=window.claude?.hot;
 hot?.snapshot?.(()=>({cur:key(cur),mode,off:[...off],form:$('dlg').open?{edit,occ,all:$('fall').checked,priv:$('fpriv').checked,pick:[...pick],v:F.map(i=>$(i).value)}:null}));
@@ -144,7 +153,7 @@ async function supaStore(c){await script('https://cdn.jsdelivr.net/npm/@supabase
   const leave=()=>{store=null;evs=[];names=fill(['Everyone']);loaded=false;if(live){sb.removeChannel(live);live=null}document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();$('app').hidden=true;$('login').hidden=false};
   $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const{error}=await sb.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lpass').value});$('lpass').value='';if(error)$('lerr').textContent=error.status===400?'That email and password do not match.':'Could not sign in. Try again in a minute.'};
   leave();let inn=false;sb.auth.onAuthStateChange((_,s)=>setTimeout(()=>{if(!!s===inn)return;inn=!!s;uid=s?.user?.id||null;inn?enter():leave()},0));
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store)load()})}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store){draw();load()}})}
 function memoryStore(){let l=[];store={set:async(id,d)=>{l=l.filter(e=>e.id!==id).concat({...d,id});gotEvents(l)},del:async id=>{l=l.filter(e=>e.id!==id);gotEvents(l)},names:async n=>gotNames(n)};gotEvents(l);say('Preview only: nothing here is saved.')}
 (async()=>{try{if(window.claude?.use)return await claudeStore();await script('config.js').catch(()=>{});const c=window.FAMILY;c?.url&&c?.key?await supaStore(c):memoryStore()}catch(x){say('Could not connect to the calendar. Check your connection and reload.')}})();
 }
