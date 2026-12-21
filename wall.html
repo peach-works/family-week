@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Family wall"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icon.png"><title>Family wall</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:18px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;background:#fff;color:#16181d;overflow:hidden;-webkit-user-select:none;user-select:none}
+#login{max-width:420px;margin:60px auto;padding:0 20px}#login input{display:block;width:100%;font-size:20px;padding:10px;margin:4px 0 16px;border:1px solid #9aa0ad;border-radius:8px;-webkit-appearance:none}
+button{font:inherit;border:0;background:none;color:inherit;padding:0}#login button{background:#16181d;color:#fff;border-radius:8px;padding:12px 24px;font-size:20px}
+#wall{display:-webkit-flex;display:flex;height:100%}
+#left{-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column;padding:8px 14px 8px 14px;height:100%}
+#top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex:none;flex:none;height:46px}#top h1{-webkit-flex:1;flex:1;margin:0;font-size:28px}#top button{width:56px;height:44px;font-size:26px}
+#days{-webkit-flex:1 1 0%;flex:1 1 0%;min-height:0;overflow:hidden;display:-webkit-flex;display:flex;-webkit-flex-direction:column;flex-direction:column}
+.d{-webkit-flex:1 0 auto;flex:1 0 auto;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;border-top:1px solid #dcdee4;padding:2px 0}
+.d.t{background:#fff1b8}.d.p{opacity:.45}.n{-webkit-flex:none;flex:none;width:76px;text-align:center;line-height:1}.n b{display:block;font-size:30px;font-weight:600}.n span{font-size:15px}
+.e{-webkit-flex:1 1 0%;flex:1 1 0%;min-width:0}.l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}.l i{display:inline-block;width:6px;height:.95em;border-radius:3px;margin-right:3px;vertical-align:-.12em}.l span{display:inline-block;width:3.7em;margin-left:5px;opacity:.75}
+#right{-webkit-flex:none;flex:none;width:31%;background:#16181d;color:#fff;padding:14px 18px;height:100%;overflow:hidden;position:relative}
+#clock{font-size:64px;line-height:1;font-weight:300}#date{font-size:20px;margin:4px 0 16px}#right h2{font-size:19px;margin:16px 0 4px;color:#ffd23f}
+.j{padding:6px 0;border-top:1px solid #3a3f4b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.j small{color:#b5bac6}
+#foot{position:absolute;left:0;right:0;bottom:0;padding:8px 18px;background:#16181d;font-size:14px;color:#b5bac6}#foot button{float:right;padding:4px 0 4px 20px}
+.night{background:#0b0c0f;color:#a9aebb}.night .d{border-color:#23262e}.night .d.t{background:#2a2513}.night #right{background:#000;color:#a9aebb}.night #foot{background:#000}
+.c0{background:#ffd23f}.c1{background:#0b62d6}.c2{background:#b3166b}.c3{background:#e25a12}.c4{background:#0b9a6a}.c5{background:#6a3fc9}.c6{background:#6b7280}.c7{background:#7a4a12}
+</style></head><body>
+<form id="login" style="display:none"><h1>Family wall</h1><p>Sign in with the wall login.</p><label>Email<input id="em" type="email" autocapitalize="off" autocorrect="off"></label><label>Password<input id="pw" type="password"></label><p id="le" style="color:#b00020"></p><button type="submit">Sign in</button></form>
+<div id="wall" style="display:none"><div id="left"><div id="top"><h1 id="ti"></h1><button id="pv" aria-label="Previous week">&#8592;</button><button id="nx" aria-label="Next week">&#8594;</button></div><div id="days"></div></div>
+<div id="right"><div id="clock"></div><div id="date"></div><div id="jobs"></div><div id="foot"><button id="so">Sign out</button><span id="st">Loading</span></div></div></div>
+<script src="config.js"></script>
+<script>
+// For very old iPads (iOS 9): keep to old-style JavaScript, no arrows, let, fetch or template strings.
+(function () {
+  var F = window.FAMILY, DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], DL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var ses = null, evs = [], todos = [], projs = {}, off = 0, offAt = 0, lastOk = null, count = 0, busy = false, day0 = '', started = new Date();
+  function $(i) { return document.getElementById(i); }
+  function esc(s) { return String(s === undefined || s === null ? '' : s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function two(n) { return (n < 10 ? '0' : '') + n; }
+  function key(d) { return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
+  function par(k) { var p = String(k).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function plus(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function mon(d) { return plus(d, -((d.getDay() + 6) % 7)); }
+  function gap(a, b) { return Math.round((par(b) - par(a)) / 864e5); }
+  function keep() { try { if (ses) localStorage.setItem('wall', JSON.stringify(ses)); else localStorage.removeItem('wall'); } catch (e) {} }
+  function ask(method, path, body, done) {
+    var x = new XMLHttpRequest(), over = false;
+    function end(code, data) { if (over) return; over = true; done(code, data); }
+    x.open(method, F.url + path, true); x.setRequestHeader('apikey', F.key);
+    if (body) x.setRequestHeader('Content-Type', 'application/json'); else if (ses) x.setRequestHeader('Authorization', 'Bearer ' + ses.a);
+    x.timeout = 25000;
+    x.onload = function () { var j = null; try { j = JSON.parse(x.responseText); } catch (e) {} end(x.status, j); };
+    x.onerror = x.ontimeout = function () { end(0, null); };
+    x.send(body ? JSON.stringify(body) : null);
+  }
+  function token(type, body, done) {
+    ask('POST', '/auth/v1/token?grant_type=' + type, body, function (code, j) {
+      if (code === 200 && j && j.access_token) { ses = { a: j.access_token, r: j.refresh_token, x: new Date().getTime() + (j.expires_in - 300) * 1000 }; keep(); }
+      done(code);
+    });
+  }
+  function show() { $('login').style.display = ses ? 'none' : 'block'; $('wall').style.display = ses ? '' : 'none'; if (ses) draw(); }
+  function out(msg) { ses = null; evs = []; todos = []; projs = {}; lastOk = null; keep(); $('le').innerHTML = msg || ''; show(); }
+  function load() {
+    if (!ses || busy) return; busy = true;
+    if (new Date().getTime() > ses.x) return token('refresh_token', { refresh_token: ses.r }, function (code) { busy = false; if (code === 200) load(); else if (code >= 400 && code < 500 && code !== 429) out('Please sign in again.'); else status(); });
+    var got = {}, left = 4, bad = false, lim = '&limit=' + (900 + (count = (count + 1) % 90)); // a changing limit stops the iPad reusing an old answer
+    function one(name, path) { ask('GET', '/rest/v1/' + path + lim, null, function (code, j) { if (code === 401 && ses) ses.x = 0; if (code !== 200 || !j) bad = true; got[name] = j; if (--left === 0) { busy = false; if (ses && !bad) take(got); else status(); } }); }
+    one('e', 'events?select=id,data&owner=is.null'); one('s', 'settings?select=data&id=eq.people'); one('p', 'projects?select=id,data&owner=is.null');
+    one('t', 'todos?select=id,project,data&owner=is.null&state=eq.open&or=(data-%3E%3Edone.is.null,data-%3E%3Edone.eq.)');
+  }
+  function take(g) {
+    var i; if (!g.s.length) { $('st').innerHTML = 'This login has no access yet'; return; }
+    evs = []; for (i = 0; i < g.e.length; i++) if (/^\d{4}-\d\d-\d\d$/.test(g.e[i].data.date)) evs.push(g.e[i].data);
+    todos = []; for (i = 0; i < g.t.length; i++) { g.t[i].data.project = g.t[i].project; todos.push(g.t[i].data); }
+    projs = {}; for (i = 0; i < g.p.length; i++) projs[g.p[i].id] = g.p[i].data.name;
+    lastOk = new Date(); draw();
+  }
+  function starts(e, s) {
+    if (s < e.date || (e.skip || []).indexOf(s) >= 0) return false; if (s === e.date) return true; if (!e.repeat || (e.until && s > e.until)) return false;
+    var g = gap(e.date, s), a = par(e.date), b = par(s), last = new Date(b.getFullYear(), b.getMonth() + 1, 0).getDate(), dom = b.getDate() === Math.min(a.getDate(), last);
+    return e.repeat === 'daily' || (e.repeat === 'weekly' && g % 7 === 0) || (e.repeat === 'fortnightly' && g % 14 === 0) || (e.repeat === 'monthly' && dom) || (e.repeat === 'yearly' && dom && a.getMonth() === b.getMonth());
+  }
+  function len(e) { return e.end > e.date ? Math.min(gap(e.date, e.end), 60) : 0; }
+  function on(k) {
+    var r = [], i, j, n, e, t; for (i = 0; i < evs.length; i++) { e = evs[i]; n = len(e); for (j = 0; j <= n; j++) if (starts(e, key(plus(par(k), -j)))) { t = !e.time ? 'All day' : (!n || j === 0) ? e.time : (j === n && e.endTime) ? 'to ' + e.endTime : 'All day'; r.push({ e: e, t: t, o: t === 'All day' ? '' : j ? '' : e.time }); break; } }
+    r.sort(function (a, b) { return a.o < b.o ? -1 : a.o > b.o ? 1 : String(a.e.title) < String(b.e.title) ? -1 : 1; }); return r;
+  }
+  function line(o) { var w = o.e.who && o.e.who.length ? o.e.who : [0], h = '', i; for (i = 0; i < w.length; i++) h += '<i class="c' + ((+w[i] || 0) % 8) + '"></i>'; return '<div class="l">' + h + '<span>' + esc(o.t) + '</span> ' + esc(o.e.title) + '</div>'; }
+  function status() {
+    if ($('st').innerHTML === 'This login has no access yet' && !lastOk) return; var now = new Date();
+    $('st').innerHTML = !lastOk ? 'Connecting' : (now - lastOk > 12 * 60000 ? 'No connection since ' : 'Updated ') + two(lastOk.getHours()) + ':' + two(lastOk.getMinutes());
+  }
+  function clock() { var n = new Date(); $('clock').innerHTML = n.getHours() + ':' + two(n.getMinutes()); $('date').innerHTML = DL[n.getDay()] + ' ' + n.getDate() + ' ' + MN[n.getMonth()]; document.body.className = n.getHours() >= 21 || n.getHours() < 6 ? 'night' : ''; status(); }
+  function draw() {
+    clock(); var now = new Date(), today = key(now), first = plus(mon(now), off * 7), last = plus(first, 6), h = '', i, j, d, k, l; day0 = today;
+    $('ti').innerHTML = off === 0 ? 'This week' : off === 1 ? 'Next week' : first.getDate() + ' ' + MN[first.getMonth()].slice(0, 3) + ' to ' + last.getDate() + ' ' + MN[last.getMonth()].slice(0, 3);
+    for (i = 0; i < 7; i++) { d = plus(first, i); k = key(d); l = on(k); h += '<div class="d' + (k === today ? ' t' : k < today ? ' p' : '') + '"><div class="n"><b>' + d.getDate() + '</b><span>' + DN[d.getDay()] + '</span></div><div class="e">'; for (j = 0; j < l.length; j++) h += line(l[j]); h += '</div></div>'; }
+    var box = $('days'), size = 23; box.innerHTML = h; do { box.style.fontSize = size + 'px'; size--; } while (size > 12 && box.scrollHeight > box.clientHeight + 1);
+    var due = [], any = []; for (i = 0; i < todos.length; i++) { if (todos[i].date && todos[i].date <= today) due.push(todos[i]); else if (!todos[i].date) any.push(todos[i]); }
+    function by(a, b) { var x = (a.date || '') + (a.at || ''), y = (b.date || '') + (b.at || ''); return x < y ? -1 : x > y ? 1 : 0; } due.sort(by); any.sort(by);
+    var room = Math.max(3, Math.floor((window.innerHeight - 260) / 37));
+    function list(name, a, max) { var s = '<h2>' + name + '</h2>', q; for (q = 0; q < a.length && q < max; q++) s += '<div class="j">' + esc(a[q].title) + (a[q].project && projs[a[q].project] ? ' <small>' + esc(projs[a[q].project]) + '</small>' : '') + '</div>'; if (a.length > max) s += '<div class="j"><small>and ' + (a.length - max) + ' more</small></div>'; return s; }
+    var n1 = Math.min(due.length, any.length ? Math.max(2, room - 3) : room);
+    $('jobs').innerHTML = (due.length ? list('To do today', due, n1) : '<h2>To do today</h2><div class="j"><small>Nothing shared for today</small></div>') + (any.length ? list('Still to do', any, Math.max(1, room - Math.max(1, n1) - 1)) : '');
+  }
+  $('login').onsubmit = function () { $('le').innerHTML = ''; var e = $('em').value.replace(/\s/g, ''), p = $('pw').value; $('pw').value = ''; token('password', { email: e, password: p }, function (code) { if (code === 200) { $('pw').blur(); window.scrollTo(0, 0); show(); load(); } else $('le').innerHTML = code === 400 ? 'That email and password do not match.' : 'Could not sign in. Check the Wi-Fi and try again.'; }); return false; };
+  $('so').onclick = function () { if (window.confirm('Sign out of the wall calendar?')) out(''); };
+  function move(n) { off += n; offAt = new Date().getTime(); draw(); } $('pv').onclick = function () { move(-1); }; $('nx').onclick = function () { move(1); };
+  try { ses = JSON.parse(localStorage.getItem('wall')); } catch (e) {} if (ses && !ses.r) ses = null;
+  show(); load(); window.onresize = function () { if (ses) draw(); };
+  setInterval(function () { if (!ses) return; var n = new Date(); if (off && n.getTime() - offAt > 120000) { off = 0; draw(); } else if (key(n) !== day0) draw(); else clock(); }, 10000);
+  setInterval(load, 180000);
+  // Reload once a night to pick up any new version, but only when the connection is working.
+  setInterval(function () { var n = new Date(); if (ses && n.getHours() === 3 && n - started > 7200000 && lastOk && n - lastOk < 400000) window.location.reload(); }, 300000);
+})();
+</script></body></html>
