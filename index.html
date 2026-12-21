@@ -2,7 +2,7 @@
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Family week">
 <title>Family week</title>
-<meta name="claude:search" content="A shared family calendar with a weekly view, a month view and a list of what is coming up. People add all-day or timed events, choose who they are for, repeat them, and edit or delete one date or all of them, and filter by family member. Each person has a bold colour on a white wall-planner layout. Also known as a family planner or weekly organiser.">
+<meta name="claude:search" content="A shared family calendar with a weekly view, a month view and a list of what is coming up. A to-do inbox with private and shared projects sits beside it. People add all-day or timed events, choose who they are for, repeat them, and edit or delete one date or all of them, and filter by family member. Each person has a bold colour on a white wall-planner layout. Also known as a family planner or weekly organiser.">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#16181d,#f1f2f5);--soft:light-dark(#5b606b,#a9aebb);--line:light-dark(#dcdee4,#343846);--today:light-dark(#fff1b8,#4a3d0c);--btn:light-dark(#16181d,#f1f2f5);--btnt:light-dark(#fff,#14161c)}
@@ -20,9 +20,9 @@ button{cursor:pointer;font-weight:600}.go{background:var(--btn);color:var(--btnt
 <form id="login" hidden style="max-width:380px;margin:12vh auto"><h1>Family week</h1><p>Sign in with the email and password set up for you.</p><label>Email<input id="lemail" type="email" autocomplete="username" required></label><label>Password<input id="lpass" type="password" autocomplete="current-password" required></label><p id="lerr" role="alert"></p><button class="go">Sign in</button></form>
 <div id="app">
 <style>
-main{padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(84px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+main{padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(66px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
 header,.row{display:flex;gap:6px;align-items:center}.row{flex-wrap:wrap;gap:8px;margin:14px 0}
-header{margin-bottom:8px}header h1{flex:1;font-size:24px}header button{width:44px;padding:0;font-size:18px;flex:none;border-color:transparent}#add{border-radius:50%;font-size:26px;line-height:1}
+header{margin-bottom:6px}header h1{flex:1;font-size:24px}header button{width:44px;padding:0;font-size:18px;flex:none;border-color:transparent}#add{border-radius:50%;font-size:26px;line-height:1}
 .who{border:2px solid transparent;border-radius:99px}.who[aria-pressed=false]{background:transparent;color:var(--soft);border-color:var(--line)}
 #msg,#hid{color:var(--soft);margin:0 0 8px;font-size:15px}#msg:empty{display:none}#msg button{margin-left:8px}
 </style>
@@ -35,14 +35,26 @@ header{margin-bottom:8px}header h1{flex:1;font-size:24px}header button{width:44p
 .ev{display:block;width:100%;text-align:left;border:0;padding:8px 10px;margin-top:6px;font-weight:600;line-height:1.25;overflow-wrap:break-word}.evs .ev:first-child{margin-top:0}.ev small{display:block;font-size:13px;font-weight:400}
 #grid.m{gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}#grid.m .day{min-height:104px;border-radius:0;border-width:0 1px 1px 0;border-color:var(--line);padding:0 3px 3px}#grid.m .dh{min-height:32px}#grid.m .dh b{font-size:16px}#grid.m .dh span{font-size:13px;color:var(--soft)}#grid.m .ev{padding:3px 6px;min-height:0;margin-top:3px;font-size:13px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grid.m .ev small{display:none}#grid.m .out{opacity:.45}
 @media(max-width:760px){#grid:not(.m){grid-template-columns:minmax(0,1fr)}#grid:not(.m) .day{min-height:0}#grid.m .day{min-height:84px}#grid.m .dh{flex-direction:column;gap:0;align-items:flex-start}#grid.m .ev{padding:2px 3px;text-overflow:clip}}
-#today,#pp{max-width:680px;margin:auto}#today h2,#pp h2{font-size:18px;margin:26px 0 6px}#today .ev{font-size:18px;padding:12px 14px}#today .ev small{font-size:15px}
-.list{list-style:none;margin:0;padding:0}.list li{display:flex;gap:10px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--line)}.list time{flex:0 0 96px;color:var(--soft);font-size:15px}.list b{flex:1}.tag{border-radius:99px;padding:3px 11px;font-size:14px;font-weight:600}
-nav{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;min-height:56px;padding:0;color:var(--soft);background:none;border-top:3px solid transparent}nav [aria-current]{color:var(--ink);border-top-color:var(--ink);font-weight:800}
+#grid.w{display:flex;flex-direction:column;gap:0;min-height:calc(100dvh - 134px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));max-width:860px;margin:auto;border-top:1px solid var(--line)}
+.wd{flex:1 0 auto;display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:3px 0}.wd.t{background:var(--today)}
+.wh{display:block;border:0;background:none;padding:0;text-align:center;line-height:1.05;min-height:44px}.wh b{display:block;font-size:26px;font-weight:600}.wh span{font-size:13px;font-weight:400;color:var(--soft)}
+.ln{display:flex;align-items:center;gap:7px;width:100%;min-height:27px;padding:1px 0;border:0;background:none;text-align:left;font-weight:400;line-height:1.2}.ln i{flex:none;width:5px;height:19px;border-radius:3px}.ln i+i{margin-left:-4px}.ln time{flex:0 0 50px;color:var(--soft);font-variant-numeric:tabular-nums;font-size:15px}.ln span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ln em{font-style:normal;font-size:13px;color:var(--soft)}
+#today,#pp,#inbox{max-width:680px;margin:auto}#today h2,#inbox h2{font-size:18px;margin:20px 0 4px}#tl .ln{min-height:38px}
+.hd{margin-top:10px;display:flex;align-items:center;gap:6px}#today .hd h2,#inbox .hd h2{margin:0}.hd h2{flex:1;overflow-wrap:anywhere}.hd h2 small{font-weight:400;font-size:14px;color:var(--soft)}.hd button{border:0;padding:0 10px;background:none;color:light-dark(#0b57c2,#8ab8ff)}
+.sw2{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-bottom:1px solid var(--line);overscroll-behavior-x:contain}.sw2::-webkit-scrollbar{display:none}
+.tk{flex:0 0 100%;display:flex;align-items:center;scroll-snap-align:start}.ck{flex:none;width:44px;border:0;background:none;padding:0;display:grid;place-items:center}.ck::before{content:"";width:22px;height:22px;border:2px solid var(--soft);border-radius:50%}.ck.on::before{background:#0b7a55;border-color:#0b7a55;box-shadow:inset 0 0 0 4px var(--bg)}
+.tt{flex:1;border:0;background:none;padding:5px 0;text-align:left;font-weight:400;line-height:1.25;overflow-wrap:anywhere}.tt small{display:block;color:var(--soft);font-size:13px}.tt .late{color:light-dark(#b00020,#ff9aa8)}.mo{flex:none;border:0;background:none;width:40px;padding:0;color:var(--soft)}
+.ac{flex:none;display:flex;scroll-snap-align:end}.ac button{border:0;border-radius:0;padding:0 13px;font-size:15px;color:#fff;background:#4b5563}.ac .d1{background:#0b62d6}.ac .ok{background:#0b7a55}.ac .x{background:#b3261e}
+.req{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}.req p{margin:0 0 8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+.no{color:var(--soft);margin:6px 0}details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft);margin-top:16px}#bdg{display:inline-block;margin-left:4px;min-width:20px;border-radius:10px;background:#b3261e;color:#fff;font-size:13px;line-height:20px}
+nav{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;min-height:56px;padding:0;color:var(--soft);background:none;border-top:3px solid transparent}nav [aria-current]{color:var(--ink);border-top-color:var(--ink);font-weight:800}
 </style>
 <section id="grid" aria-label="Calendar"></section>
-<section id="today" hidden><div id="tl"></div><h2>Coming up</h2><ul id="soon" class="list"></ul></section>
+<section id="today" hidden><div id="rq1"></div><div id="tl"></div><div class="hd"><h2>To do today</h2><button data-a="new" data-d="today">Add to-do</button></div><div id="td"></div></section>
+<section id="inbox" hidden><div class="seg" id="seg"><button data-seg="mine">Personal</button><button data-seg="shared">Shared</button></div><div id="rq2"></div><div id="ib"></div></section>
 <section id="pp" hidden><p>Each person's colour in the calendar. Tap a name to hide or show their events.</p><div class="row" id="people"></div><div class="row"><button id="rename">Edit names</button><button id="out">Sign out</button></div><p id="ver" style="color:var(--soft);font-size:14px"></p></section>
-<nav aria-label="Views"><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="today">Today</button><button data-v="people">People</button></nav>
+<nav aria-label="Views"><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="today">Today</button><button data-v="inbox">Inbox<span id="bdg" hidden></span></button><button data-v="people">People</button></nav>
 <style>
 dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 70px #0008}dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:4px;font-weight:400}.sw{display:flex;gap:10px;align-items:center}.sw input{width:24px;min-height:24px;accent-color:#0b62d6}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#fwho{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#err{color:light-dark(#b00020,#ff9aa8);margin:10px 0 0}
@@ -59,6 +71,16 @@ dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}la
 <label>Note (optional)<input id="fnote" maxlength="300" autocomplete="off"></label>
 <p id="err" role="alert"></p>
 <div class="row"><button class="go" type="submit">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div></form></dialog>
+<dialog id="tdlg" aria-labelledby="tdt"><form id="tf"><h2 id="tdt">Add to-do</h2>
+<label>What needs doing<input id="ttitle" maxlength="160" required autocomplete="off"></label>
+<label>Show on this day (leave empty for the Inbox)<input id="tdate" type="date"></label>
+<div class="row" style="margin:8px 0 0"><button type="button" data-q="0">Today</button><button type="button" data-q="1">Tomorrow</button><button type="button" data-q="">No date</button></div>
+<label id="twhoL">Whose list<select id="twho"></select></label>
+<label id="tprojL">Project<select id="tproj"></select></label>
+<label>Note (optional)<input id="tnote" maxlength="400" autocomplete="off"></label>
+<p id="terr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><button type="button" id="tdel">Delete</button></div></form></dialog>
+<dialog id="wdlg" aria-labelledby="wt"><form id="wf"><h2 id="wt">Move to another day</h2><label>Date<input id="wdate" type="date" required></label><p id="werr" role="alert"></p><div class="row"><button class="go">Move</button><button type="button" id="wnone">No date</button><button type="button" data-close>Cancel</button></div></form></dialog>
+<dialog id="pdlg" aria-labelledby="pt"><form id="pf"><h2 id="pt">New project</h2><label>Name<input id="pname" maxlength="60" required autocomplete="off" placeholder="House"></label><label>Who can see it<select id="pvis"><option value="mine">Only me</option><option value="shared">Both of us</option></select></label><p id="perr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><button type="button" id="pdel">Delete</button></div></form></dialog>
 <dialog id="names" aria-labelledby="nt"><form id="nf"><h2 id="nt">Family names</h2><p>Leave a box empty to hide it.</p><div id="nl" class="two"></div><p id="nerr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" id="ncancel">Cancel</button></div></form></dialog>
 </div></main>
 <script>
@@ -69,7 +91,7 @@ const par=k=>{const[a,b,c]=String(k).split('-').map(Number);return new Date(a,b-
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),mon=d=>plus(d,-((d.getDay()+6)%7));
 const gap=(a,b)=>Math.round((par(b)-par(a))/864e5),fmt=(d,o)=>d.toLocaleDateString('en-GB',o),N=8;
 const fill=a=>Array.from({length:N},(_,i)=>String(a?.[i]??''));
-let names=fill(['Everyone']),off=new Set(),cur=new Date(),mode='week',evs=[],store=null,loaded=false,edit=null,occ='',pick=new Set([0]);
+let names=fill(['Everyone']),off=new Set(),cur=new Date(),mode='week',evs=[],todos=[],projs=[],me=null,logins={},seg='mine',store=null,loaded=false,edit=null,occ='',pick=new Set([0]);
 const who=e=>{const w=(Array.isArray(e.who)?e.who:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<N);return w.length?w:[0]};
 // Does event e have an occurrence that starts on day s?
 const starts=(e,s)=>{if(s<e.date||(e.skip||[]).includes(s))return false;if(s===e.date)return true;if(!e.repeat||(e.until&&s>e.until))return false;
@@ -81,22 +103,68 @@ const on=k=>evs.flatMap(e=>{if(who(e).every(n=>off.has(n)))return[];for(let i=0;
 const label=e=>who(e).map(n=>names[n]).filter(Boolean).join(', ');
 const when=({e,i})=>{const n=len(e);if(!e.time)return'';if(!n)return e.time+(e.endTime?' to '+e.endTime:'');return i===0?'from '+e.time:i===n&&e.endTime?'until '+e.endTime:''};
 const chip=o=>`<button class="ev c${who(o.e)[0]}" data-id="${esc(o.e.id)}" data-k="${o.s}">${esc(o.e.title)}<small>${esc([when(o),label(o.e),o.e.priv&&'Private'].filter(Boolean).join(' · '))}</small></button>`;
+const bars=e=>who(e).map(n=>`<i class="c${n}"></i>`).join('');
+const line=o=>{const{e,i}=o,n=len(e),t=!e.time?'All day':!n||i===0?e.time:i===n&&e.endTime?'to '+e.endTime:'All day';return `<button class="ln" data-id="${esc(e.id)}" data-k="${o.s}" aria-label="${esc([t,e.title,label(e)].join(', '))}">${bars(e)}<time>${esc(t)}</time><span>${esc(e.title)}</span>${e.priv?'<em>Private</em>':''}</button>`};
 const pills=(at,on)=>names.map((x,i)=>x?`<button type="button" class="who c${i}" data-${at}="${i}" aria-pressed="${on(i)}">${esc(x)}</button>`:'').join('');
 function draw(){
   const today=key(new Date()),m=mode==='month',cal=m||mode==='week',first=m?mon(new Date(cur.getFullYear(),cur.getMonth(),1)):mon(cur);
   const n=!m?7:plus(first,35).getMonth()===cur.getMonth()?42:35;
-  $('title').textContent=mode==='people'?'People':mode==='today'?fmt(new Date(),{weekday:'long',day:'numeric',month:'long'}):m?fmt(cur,{month:'long',year:'numeric'}):key(first)===key(mon(new Date()))?'This week':fmt(first,{day:'numeric',month:'short'})+' to '+fmt(plus(first,6),{day:'numeric',month:'short'});
-  $('prev').hidden=$('next').hidden=$('grid').hidden=!cal;$('today').hidden=mode!=='today';$('pp').hidden=mode!=='people';$('hid').hidden=!off.size||mode==='people';
+  $('title').textContent=mode==='people'?'People':mode==='inbox'?'Inbox':mode==='today'?fmt(new Date(),{weekday:'long',day:'numeric',month:'long'}):m?fmt(cur,{month:'long',year:'numeric'}):key(first)===key(mon(new Date()))?'This week':fmt(first,{day:'numeric',month:'short'})+' to '+fmt(plus(first,6),{day:'numeric',month:'short'});
+  $('prev').hidden=$('next').hidden=$('grid').hidden=!cal;$('today').hidden=mode!=='today';$('inbox').hidden=mode!=='inbox';$('pp').hidden=mode!=='people';$('hid').hidden=!off.size||mode==='people';
   document.querySelectorAll('nav button').forEach(b=>b.dataset.v===mode?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('grid').className=m?'m':'';
-  if(cal)$('grid').innerHTML=Array.from({length:n},(_,i)=>{const d=plus(first,i),k=key(d);
+  $('grid').className=m?'m':'w';$('add').setAttribute('aria-label',mode==='inbox'?'Add to-do':'Add event');
+  if(mode==='week')$('grid').innerHTML=Array.from({length:7},(_,i)=>{const d=plus(first,i),k=key(d);return `<div class="wd${k===today?' t':''}"><button class="wh" data-new="${k}" aria-label="Add event on ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}"><b>${d.getDate()}</b><span>${fmt(d,{weekday:'short'})}</span></button><div>${on(k).map(line).join('')}</div></div>`}).join('');
+  if(m)$('grid').innerHTML=Array.from({length:n},(_,i)=>{const d=plus(first,i),k=key(d);
     return `<div class="day${k===today?' t':''}${m&&d.getMonth()!==cur.getMonth()?' out':''}"><button class="dh" data-new="${k}" aria-label="Add event on ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}">${m&&i>6?'':`<span>${fmt(d,{weekday:'short'})}</span>`}<b>${d.getDate()}</b></button><div class="evs">${on(k).map(chip).join('')}</div></div>`}).join('');
-  $('tl').innerHTML=on(today).map(chip).join('')||`<p>${loaded?'Nothing on today.':'Loading.'}</p>`;
+  $('tl').innerHTML=on(today).map(line).join('')||`<p class="no">${loaded?'Nothing on the calendar today.':'Loading.'}</p>`;drawTodos(today);
   $('people').innerHTML=pills('p',i=>!off.has(i));$('out').hidden=!store?.out;
-  const out=[],seen=new Set();for(let i=1;i<60&&out.length<8;i++){const k=key(plus(new Date(),i));for(const o of on(k))if(!seen.has(o.e.id)){seen.add(o.e.id);out.push([o,k])}}
-  $('soon').innerHTML=out.map(([o,k])=>`<li><time>${fmt(par(k),{weekday:'short',day:'numeric',month:'short'})}</time><b>${esc(o.e.title)}${when(o)?', '+esc(when(o)):''}</b><span class="tag c${who(o.e)[0]}">${esc(label(o.e))}</span></li>`).join('')||`<li>${loaded?'Nothing in the next 60 days.':'Loading.'}</li>`;
 }
-let hush;function say(t,undo){clearTimeout(hush);$('msg').textContent=t;if(undo||/^(Saved|Restored|Names)/.test(t))hush=setTimeout(()=>$('msg').textContent='',undo?10000:2500);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo()};$('msg').append(b)}}
+let hush;// To-dos
+const pname=u=>names[logins[u]]||'the other person',mate=()=>Object.keys(logins).find(u=>u!==me),mineT=t=>t.state==='open'&&(!t.owner||t.owner===me),byDate=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.at||'').localeCompare(b.at||'');
+const day=k=>k===key(new Date())?'Today':k===key(plus(new Date(),1))?'Tomorrow':fmt(par(k),{weekday:'short',day:'numeric',month:'short'});
+function item(t,ctx){const late=t.date&&t.date<key(new Date()),p=projs.find(x=>x.id===t.project),m=[ctx!=='p'&&p&&esc(p.name),t.date&&(ctx!=='t'||late)&&`<span class="${late?'late':''}">${late?'From ':''}${esc(day(t.date))}</span>`,ctx==='t'&&!t.owner&&'Shared',t.sender&&t.sender!==me&&'From '+esc(pname(t.sender)),t.note&&esc(t.note)].filter(Boolean).join(' · '),id=esc(t.id),b=(a,x,c='')=>`<button data-a="${a}" data-i="${id}" class="${c}">${x}</button>`;
+  return `<div class="sw2"><div class="tk"><button class="ck" data-a="done" data-i="${id}" aria-label="Complete ${esc(t.title)}"></button><button class="tt" data-a="edit" data-i="${id}">${esc(t.title)}${m?`<small>${m}</small>`:''}</button><button class="mo" data-a="more" aria-label="Options for ${esc(t.title)}">&#8943;</button></div><div class="ac">${b('tom','Tomorrow','d1')}${b('when','Date')}${b('done','Done','ok')}${b('del','Delete','x')}</div></div>`}
+function drawTodos(today){
+  const open=todos.filter(t=>mineT(t)&&!t.done).sort(byDate),reqs=todos.filter(t=>t.state==='pending'&&t.owner===me);
+  const rq=reqs.map(t=>`<div class="req"><p><b>${esc(pname(t.sender))}</b> asked you to do: <b>${esc(t.title)}</b>${t.date?' ('+esc(day(t.date))+')':''}${t.note?'<br>'+esc(t.note):''}</p><button class="go" data-a="yes" data-i="${esc(t.id)}">Accept</button> <button data-a="no" data-i="${esc(t.id)}">No thanks</button></div>`).join('');
+  $('rq1').innerHTML=$('rq2').innerHTML=rq;$('bdg').hidden=!reqs.length;$('bdg').textContent=reqs.length;
+  $('td').innerHTML=open.filter(t=>t.date&&t.date<=today).map(t=>item(t,'t')).join('')||'<p class="no">Nothing to do today.</p>';
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===seg));
+  const vis=x=>seg==='shared'?!x.owner:x.owner===me,list=open.filter(vis),loose=list.filter(t=>!t.project),nod=loose.filter(t=>!t.date),dated=loose.filter(t=>t.date),ps=projs.filter(vis).sort((a,b)=>a.name.localeCompare(b.name)),done=todos.filter(t=>mineT(t)&&t.done&&vis(t)).sort((a,b)=>b.done.localeCompare(a.done)).slice(0,30),sent=seg==='mine'?todos.filter(t=>t.sender===me&&t.owner&&t.owner!==me&&!(t.done&&t.done<key(plus(new Date(),-7)))):[];
+  const isOpen=$('ib').querySelector('details')?.open;
+  $('ib').innerHTML=`<div class="hd"><h2>To do</h2><button data-a="new">Add to-do</button></div>${nod.map(t=>item(t,'i')).join('')||'<p class="no">Nothing without a date.</p>'}`
+    +(dated.length?`<h2>With a date</h2>${dated.map(t=>item(t,'i')).join('')}`:'')
+    +`<div class="hd"><h2>Projects</h2><button data-a="pnew">New project</button></div>`+(ps.length?'':'<p class="no">Group jobs together, such as House.</p>')
+    +ps.map(p=>{const l=list.filter(t=>t.project===p.id);return `<div class="hd"><h2>${esc(p.name)} <small>${l.length} to do</small></h2><button data-a="new" data-p="${esc(p.id)}" aria-label="Add job to ${esc(p.name)}">Add job</button><button data-a="pedit" data-i="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">Edit</button></div>${l.map(t=>item(t,'p')).join('')||'<p class="no">All done.</p>'}`}).join('')
+    +(sent.length?`<h2>Sent to ${esc(pname(mate()))}</h2>`+sent.map(t=>`<div class="hd" style="min-height:44px"><span style="flex:1;overflow-wrap:anywhere">${esc(t.title)}<br><small style="color:var(--soft)">${t.done?'Done':{pending:'Waiting for an answer',declined:'Declined',open:'Accepted'}[t.state]}</small></span>${t.state==='open'?'':`<button data-a="unsend" data-i="${esc(t.id)}">${t.state==='pending'?'Withdraw':'Clear'}</button>`}</div>`).join(''):'')
+    +(done.length?`<details${isOpen?' open':''}><summary>Completed (${done.length})</summary>${done.map(t=>`<div class="tk"><button class="ck on" data-a="undone" data-i="${esc(t.id)}" aria-label="Put back ${esc(t.title)}"></button><span class="tt"><s>${esc(t.title)}</s></span><button class="mo" data-a="del" data-i="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">&#10005;</button></div>`).join('')}</details>`:'');
+}
+let tedit=null,wid=null,pedit=null,sure=false;
+const upd=(t,ch,msg)=>{const old={};for(const k in ch)old[k]=t[k]??'';run(()=>store.todo({...t,...ch}),msg,'msg',()=>run(()=>store.todo({...t,...old}),'Put back.','msg'))};
+function fillProj(){const v=$('twho').value,c=$('tproj').value;$('tproj').innerHTML='<option value="">None</option>'+projs.filter(p=>v==='shared'?!p.owner:p.owner===me).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('tproj').value=c;if($('tproj').selectedIndex<0)$('tproj').value='';$('tprojL').hidden=v==='send'}
+function openTodo(t,d='',p=''){tedit=t;const pr=projs.find(x=>x.id===(t?t.project:p)),own=t?t.owner:pr?pr.owner:seg==='shared'&&mode==='inbox'?null:me;$('tdt').textContent=t?'Edit to-do':'Add to-do';$('ttitle').value=t?.title||'';$('tdate').value=t?t.date||'':d;$('tnote').value=t?.note||'';
+  $('twho').innerHTML='<option value="mine">Mine, private</option><option value="shared">Shared, both of us</option>'+(!t&&mate()?`<option value="send">Send to ${esc(pname(mate()))}</option>`:'');$('twho').value=own?'mine':'shared';fillProj();$('tproj').value=pr?.id||'';$('terr').textContent='';$('tdel').hidden=!t;$('tdlg').showModal()}
+$('twho').onchange=fillProj;
+$('tdlg').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)$('tdate').value=q.dataset.q===''?'':key(plus(new Date(),+q.dataset.q))});
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
+$('tf').onsubmit=e=>{e.preventDefault();const title=$('ttitle').value.trim(),v=$('twho').value;if(!title)return $('terr').textContent='Say what needs doing.';
+  const f={title,date:$('tdate').value,note:$('tnote').value.trim(),project:v==='send'?null:$('tproj').value||null};
+  if(tedit)run(()=>store.todo({...tedit,...f,owner:v==='shared'?null:me}),'Saved.','terr');
+  else run(()=>store.todo({...f,id:newId(),owner:v==='shared'?null:v==='send'?mate():me,sender:v==='send'?me:null,state:v==='send'?'pending':'open',at:new Date().toISOString()},true),v==='send'?`Sent to ${pname(mate())}.`:f.date||f.project||mode==='inbox'?'Saved.':'Saved to your Inbox.','terr')};
+const delTodo=(t,box)=>run(()=>store.delTodo(t.id),`Deleted “${t.title}”.`,box,()=>run(()=>store.todo({...t,sender:null},true),'Restored.','msg'));
+$('tdel').onclick=()=>delTodo(tedit,'terr');
+$('wf').onsubmit=e=>{e.preventDefault();const t=todos.find(x=>x.id===wid),d=$('wdate').value;if(!t||!d)return;$('wdlg').close();upd(t,{date:d},`Moved to ${day(d)}.`)};
+$('wnone').onclick=()=>{const t=todos.find(x=>x.id===wid);$('wdlg').close();if(t)upd(t,{date:''},t.project?'Date removed.':'Moved to the Inbox.')};
+function openProj(p){pedit=p;sure=false;$('pt').textContent=p?'Edit project':'New project';$('pname').value=p?.name||'';$('pvis').value=(p?p.owner:seg==='mine')?'mine':'shared';$('perr').textContent='';$('pdel').hidden=!p;$('pdel').textContent='Delete';$('pdlg').showModal()}
+$('pf').onsubmit=e=>{e.preventDefault();const name=$('pname').value.trim();if(!name)return $('perr').textContent='Give the project a name.';const v=$('pvis').value;run(async()=>{await store.proj({id:pedit?.id||newId(),name,owner:v==='mine'?me:null},!pedit);seg=v;draw()},'Saved.','perr')};
+$('pdel').onclick=()=>{const n=todos.filter(t=>t.project===pedit.id).length;if(!sure){sure=true;$('perr').textContent=n?`This also deletes its ${n} job${n>1?'s':''}, including completed ones, and can't be undone.`:"This can't be undone.";$('pdel').textContent='Yes, delete it';return}run(()=>store.delProj(pedit.id),`Deleted “${pedit.name}”.`,'perr')};
+$('seg').onclick=e=>{const b=e.target.closest('[data-seg]');if(b){seg=b.dataset.seg;draw()}};
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=todos.find(x=>x.id===b.dataset.i);
+  if(a==='more'){const w=b.closest('.sw2');return w.scrollTo({left:w.scrollLeft>10?0:w.scrollWidth,behavior:'smooth'})}
+  if(a==='new')return openTodo(null,b.dataset.d?key(new Date()):'',b.dataset.p||'');if(a==='pnew')return openProj(null);if(a==='pedit')return openProj(projs.find(p=>p.id===b.dataset.i));if(!t)return;
+  if(a==='edit')openTodo(t);else if(a==='done')upd(t,{done:key(new Date())},`Completed “${t.title}”.`);else if(a==='undone')upd(t,{done:''},'Put back.');else if(a==='tom')upd(t,{date:key(plus(new Date(),1))},'Moved to tomorrow.');
+  else if(a==='when'){wid=t.id;$('wdate').value=t.date||key(plus(new Date(),1));$('werr').textContent='';$('wdlg').showModal()}else if(a==='del')delTodo(t,'msg');else if(a==='yes')run(()=>store.todo({...t,state:'open'}),t.date?'Accepted.':'Accepted. It is in your Inbox.','msg');else if(a==='no')run(()=>store.todo({...t,state:'declined'}),'Declined.','msg');else if(a==='unsend')run(()=>store.delTodo(t.id),'Removed.','msg')});
+function say(t,undo){clearTimeout(hush);$('msg').textContent=t;if(undo||/^(Saved|Restored|Names|Put|Accepted|Declined|Sent|Removed)/.test(t))hush=setTimeout(()=>$('msg').textContent='',undo?10000:2500);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo()};$('msg').append(b)}}
 const drawWho=()=>$('fwho').innerHTML=pills('w',i=>pick.has(i));
 function sync(){const all=$('fall').checked,one=edit?.repeat&&$('fscope').value==='one';document.querySelectorAll('.tm').forEach(x=>x.hidden=all);$('repL').hidden=!!one;$('untilL').hidden=!!one||!$('frep').value}
 function dates(){const one=edit?.repeat&&$('fscope').value==='one',s=one?occ:edit?.date||occ;$('fdate').value=s;$('fend').value=key(plus(par(s),edit?len(edit):0))}
@@ -128,7 +196,7 @@ $('rename').onclick=()=>{$('nl').innerHTML=names.map((x,i)=>`<label>${i?'Person 
 $('people').onclick=e=>{const b=e.target.closest('[data-p]');if(b){const n=+b.dataset.p;off.has(n)?off.delete(n):off.add(n);draw()}};
 $('nf').onsubmit=e=>{e.preventDefault();const l=names.map((x,i)=>$('n'+i).value.trim());run(()=>store.names(l),'Names saved.','nerr')};
 $('grid').onclick=$('tl').onclick=e=>{const v=e.target.closest('[data-id]'),n=e.target.closest('[data-new]');if(v){const x=evs.find(q=>q.id===v.dataset.id);if(x)open(x,v.dataset.k)}else if(n)open(null,n.dataset.new)};
-$('add').onclick=()=>open(null,key(mode==='week'&&key(mon(cur))!==key(mon(new Date()))?mon(cur):new Date()));
+$('add').onclick=()=>mode==='inbox'?openTodo(null):open(null,key(mode==='week'&&key(mon(cur))!==key(mon(new Date()))?mon(cur):new Date()));
 const step=n=>{cur=mode==='month'?new Date(cur.getFullYear(),cur.getMonth()+n,1):plus(cur,7*n);draw()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);document.querySelector('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;if(v===mode||v==='today')cur=new Date();mode=v;draw();scrollTo(0,0)};
 const gotEvents=l=>{if(!loaded)say('');loaded=true;evs=l.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));draw()},gotNames=n=>{if(Array.isArray(n)&&n[0]){names=fill(n);draw()}};
@@ -138,30 +206,28 @@ const start=s=>{if(s?.cur){cur=par(s.cur);mode=s.mode;off=new Set(s.off)}draw();
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Phones keep an old copy of the page. When the app is opened, load the newest one. Raise VER with every change.
-const VER='2026-12-21-3';let checked=0;
+const VER='2026-12-21-4';let checked=0;
 async function update(){if(window.claude||Date.now()-checked<60000||document.querySelector('dialog[open]')||$('lpass').value)return;checked=Date.now();
   try{const t=await(await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='([\w-]+)'/)?.[1];
     if(v&&v!==VER&&!location.search.includes(v)&&!document.querySelector('dialog[open]')&&!$('lpass').value)location.replace(location.pathname+'?v='+v)}catch(x){}}
 $('ver').textContent='Version '+VER;update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 
-// Storage: Claude's database inside Claude, Supabase on the hosted site, memory only if neither is set up.
+// Storage: Supabase, or memory only if it is not set up.
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
-async function claudeStore(){const db=await window.claude.use('db');if(!db)throw 0;
-  store={set:(id,d)=>db.doc('events/'+id).set(d),del:id=>db.doc('events/'+id).delete(),names:l=>db.doc('settings/people').set({names:l})};
-  const bad=()=>say('Could not load the calendar. Reopen the page.');
-  db.collection('events').onSnapshot(s=>gotEvents(s.docs.map(d=>({...d.data(),id:d.id}))),bad);db.doc('settings/people').onSnapshot(s=>s.exists&&gotNames(s.data().names),()=>{})}
 async function supaStore(c){await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');const sb=window.supabase.createClient(c.url,c.key);
-  const ok=async q=>{const{data,error}=await q;if(error)throw error;return data};let live=null,uid=null;
-  const load=async()=>{try{const[a,b]=await Promise.all([ok(sb.from('events').select('id,data,owner')),ok(sb.from('settings').select('data').eq('id','people'))]);gotNames(b[0]?.data?.names);gotEvents(a.map(r=>({...r.data,id:r.id,priv:!!r.owner})))}catch(x){say('Could not refresh the calendar. Check your connection.')}};
+  const ok=async q=>{const{data,error}=await q;if(error)throw error;return data};let live=null,uid=null,soon=0;
+  const load=async()=>{try{const[a,b,c,d]=await Promise.all([ok(sb.from('events').select('id,data,owner')),ok(sb.from('settings').select('id,data')),ok(sb.from('projects').select('id,data,owner')),ok(sb.from('todos').select('id,data,owner,project,sender,state'))]);if(!store)return;me=uid;logins=b.find(r=>r.id==='logins')?.data||{};projs=c.map(r=>({id:r.id,owner:r.owner,name:String(r.data.name||'')}));todos=d.map(({data,...r})=>({...data,...r}));gotNames(b.find(r=>r.id==='people')?.data?.names);gotEvents(a.map(r=>({...r.data,id:r.id,priv:!!r.owner})))}catch(x){say('Could not refresh the calendar. Check your connection.')}};
   const enter=()=>{$('login').hidden=true;$('app').hidden=false;store={
     priv:true,set:async(id,{priv,...data})=>{await ok(sb.from('events').upsert({id,data,owner:priv?uid:null}));await load()},del:async id=>{await ok(sb.from('events').delete().eq('id',id));await load()},
-    names:async l=>{await ok(sb.from('settings').upsert({id:'people',data:{names:l}}));await load()},out:()=>sb.auth.signOut({scope:'local'})};
-    load();live??=sb.channel('family').on('postgres_changes',{event:'*',schema:'public'},load).subscribe()};
-  const leave=()=>{store=null;evs=[];names=fill(['Everyone']);loaded=false;if(live){sb.removeChannel(live);live=null}document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();$('app').hidden=true;$('login').hidden=false};
+    names:async l=>{await ok(sb.from('settings').upsert({id:'people',data:{names:l}}));await load()},todo:async(t,fresh)=>{const{id,owner,project,sender,state,...data}=t,row={owner,project:project||null,sender:sender||null,state,data};await ok(fresh?sb.from('todos').insert({id,...row}):sb.from('todos').update(row).eq('id',id));await load()},delTodo:async id=>{await ok(sb.from('todos').delete().eq('id',id));await load()},
+    proj:async({id,owner,name},fresh)=>{await ok(fresh?sb.from('projects').insert({id,owner,data:{name}}):sb.from('projects').update({owner,data:{name}}).eq('id',id));await load()},delProj:async id=>{await ok(sb.from('projects').delete().eq('id',id));await load()},
+    out:()=>sb.auth.signOut({scope:'local'})};
+    load();live??=sb.channel('family').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(soon);soon=setTimeout(load,250)}).subscribe()};
+  const leave=()=>{store=null;evs=[];todos=[];projs=[];me=null;logins={};names=fill(['Everyone']);loaded=false;if(live){sb.removeChannel(live);live=null}document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();$('app').hidden=true;$('login').hidden=false};
   $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const{error}=await sb.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lpass').value});$('lpass').value='';if(error)$('lerr').textContent=error.status===400?'That email and password do not match.':'Could not sign in. Try again in a minute.'};
   leave();let inn=false;sb.auth.onAuthStateChange((_,s)=>setTimeout(()=>{if(!!s===inn)return;inn=!!s;uid=s?.user?.id||null;inn?enter():leave()},0));
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store){draw();load()}})}
-function memoryStore(){let l=[];store={set:async(id,d)=>{l=l.filter(e=>e.id!==id).concat({...d,id});gotEvents(l)},del:async id=>{l=l.filter(e=>e.id!==id);gotEvents(l)},names:async n=>gotNames(n)};gotEvents(l);say('Preview only: nothing here is saved.')}
-(async()=>{try{if(window.claude?.use)return await claudeStore();await script('config.js').catch(()=>{});const c=window.FAMILY;c?.url&&c?.key?await supaStore(c):memoryStore()}catch(x){say('Could not connect to the calendar. Check your connection and reload.')}})();
+function memoryStore(){let l=[];me='me';store={todo:async t=>{todos=todos.filter(x=>x.id!==t.id).concat(t);draw()},delTodo:async i=>{todos=todos.filter(x=>x.id!==i);draw()},proj:async p=>{projs=projs.filter(x=>x.id!==p.id).concat(p);draw()},delProj:async i=>{projs=projs.filter(x=>x.id!==i);todos=todos.filter(t=>t.project!==i);draw()},set:async(id,d)=>{l=l.filter(e=>e.id!==id).concat({...d,id});gotEvents(l)},del:async id=>{l=l.filter(e=>e.id!==id);gotEvents(l)},names:async n=>gotNames(n)};gotEvents(l);say('Preview only: nothing here is saved.')}
+(async()=>{try{await script('config.js').catch(()=>{});const c=window.FAMILY;c?.url&&c?.key?await supaStore(c):memoryStore()}catch(x){say('Could not connect to the calendar. Check your connection and reload.')}})();
 }
 </script></body></html>
