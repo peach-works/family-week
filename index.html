@@ -41,7 +41,7 @@ nav{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:r
 </style>
 <section id="grid" aria-label="Calendar"></section>
 <section id="today" hidden><div id="tl"></div><h2>Coming up</h2><ul id="soon" class="list"></ul></section>
-<section id="pp" hidden><p>Each person's colour in the calendar. Tap a name to hide or show their events.</p><div class="row" id="people"></div><div class="row"><button id="rename">Edit names</button><button id="out">Sign out</button></div></section>
+<section id="pp" hidden><p>Each person's colour in the calendar. Tap a name to hide or show their events.</p><div class="row" id="people"></div><div class="row"><button id="rename">Edit names</button><button id="out">Sign out</button></div><p id="ver" style="color:var(--soft);font-size:14px"></p></section>
 <nav aria-label="Views"><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="today">Today</button><button data-v="people">People</button></nav>
 <style>
 dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 70px #0008}dialog::backdrop{background:#0008}
@@ -136,6 +136,13 @@ const F=['fscope','ftitle','fdate','fend','ftime','fetime','frep','funtil','fnot
 hot?.snapshot?.(()=>({cur:key(cur),mode,off:[...off],form:$('dlg').open?{edit,occ,all:$('fall').checked,priv:$('fpriv').checked,pick:[...pick],v:F.map(i=>$(i).value)}:null}));
 const start=s=>{if(s?.cur){cur=par(s.cur);mode=s.mode;off=new Set(s.off)}draw();if(s?.form){open(s.form.edit,s.form.occ);pick=new Set(s.form.pick);F.forEach((i,n)=>$(i).value=s.form.v[n]);$('fall').checked=s.form.all;$('fpriv').checked=s.form.priv;drawWho();sync()}};
 hot?.ready?hot.ready(start):start(hot?.data);
+
+// Phones keep an old copy of the page. When the app is opened, load the newest one. Raise VER with every change.
+const VER='2026-12-21-3';let checked=0;
+async function update(){if(window.claude||Date.now()-checked<60000||document.querySelector('dialog[open]')||$('lpass').value)return;checked=Date.now();
+  try{const t=await(await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='([\w-]+)'/)?.[1];
+    if(v&&v!==VER&&!location.search.includes(v)&&!document.querySelector('dialog[open]')&&!$('lpass').value)location.replace(location.pathname+'?v='+v)}catch(x){}}
+$('ver').textContent='Version '+VER;update();document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 
 // Storage: Claude's database inside Claude, Supabase on the hosted site, memory only if neither is set up.
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
