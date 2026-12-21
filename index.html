@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="Family week">
+<title>Family week</title>
+<meta name="claude:search" content="A shared family calendar with a weekly view, a month view and a list of what is coming up. People add all-day or timed events, choose who they are for, repeat them, and edit or delete one date or all of them, and filter by family member. Each person has a bold colour on a white wall-planner layout. Also known as a family planner or weekly organiser.">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#16181d,#f1f2f5);--soft:light-dark(#5b606b,#a9aebb);--line:light-dark(#dcdee4,#343846);--today:light-dark(#fff1b8,#4a3d0c);--btn:light-dark(#16181d,#f1f2f5);--btnt:light-dark(#fff,#14161c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.05;margin:0;font-weight:800}h2{font-size:22px;margin:36px 0 8px}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px}
+button{cursor:pointer;font-weight:600}.go{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+:focus-visible{outline:3px solid #1c6ef2;outline-offset:2px}
+.c0{background:#ffd23f;color:#1b1700}.c1{background:#0b62d6;color:#fff}.c2{background:#b3166b;color:#fff}.c3{background:#c43d00;color:#fff}.c4{background:#0b7a55;color:#fff}.c5{background:#6a3fc9;color:#fff}.c6{background:#4b5563;color:#fff}.c7{background:#7a4a12;color:#fff}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<form id="login" hidden style="max-width:380px;margin:12vh auto"><h1>Family week</h1><p>Sign in with the email and password set up for you.</p><label>Email<input id="lemail" type="email" autocomplete="username" required></label><label>Password<input id="lpass" type="password" autocomplete="current-password" required></label><p id="lerr" role="alert"></p><button class="go">Sign in</button></form>
+<div id="app">
+<style>
+header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}header h1{flex:1 1 260px}
+.row{margin:14px 0}.who{border:2px solid transparent;border-radius:99px}.who[aria-pressed=false]{background:transparent;color:var(--soft);border-color:var(--line)}
+#msg{color:var(--soft);min-height:22px;margin:0 0 8px}#msg button{margin-left:8px}
+</style>
+<header><h1 id="title">This week</h1><button id="prev" aria-label="Previous">&#8592;</button><button id="now">Today</button><button id="next" aria-label="Next">&#8594;</button><button id="mode">Month</button><button id="add" class="go">Add event</button></header>
+<div class="row" id="people" aria-label="Show or hide people"></div>
+<p id="msg" role="status">Loading your calendar&hellip;</p>
+<style>
+#grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:4px solid var(--ink)}
+.day{border-right:1px solid var(--line);padding:8px 6px;min-height:330px}.day:last-child{border-right:0}.day.t{background:var(--today)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;width:100%;background:none;border:0;padding:0 2px;text-align:left}.dh b{font-size:30px;font-weight:800;line-height:1.1}
+.ev{display:block;width:100%;text-align:left;border:0;padding:8px 9px;margin-top:6px;font-weight:600;line-height:1.25;overflow-wrap:break-word}.ev small{display:block;font-size:13px;font-weight:400}
+#grid.m .day{min-height:104px;border-bottom:1px solid var(--line)}#grid.m .day:nth-child(7n){border-right:0}#grid.m .dh b{font-size:18px}#grid.m .ev{padding:3px 6px;min-height:0;margin-top:3px;font-size:13px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grid.m .ev small{display:none}#grid.m .out{opacity:.45}
+@media(max-width:760px){#grid:not(.m){display:block}#grid:not(.m) .day{min-height:0;border-right:0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:92px 1fr;gap:4px 10px;align-items:start}#grid:not(.m) .evs .ev:first-child{margin-top:0}#grid.m .day{min-height:72px;padding:4px 2px}#grid.m .dh{min-height:28px}#grid.m .dh span{display:none}#grid.m .ev{height:10px;padding:0;font-size:0}}
+#soon{list-style:none;margin:0;padding:0;border-top:4px solid var(--ink)}#soon li{display:flex;gap:12px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line)}#soon time{flex:0 0 104px;color:var(--soft)}#soon b{flex:1}.tag{border-radius:99px;padding:3px 11px;font-size:14px;font-weight:600}
+</style>
+<section id="grid" aria-label="Calendar"></section>
+<h2>Coming up</h2><ul id="soon"></ul>
+<style>
+dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 70px #0008}dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:4px;font-weight:400}.sw{display:flex;gap:10px;align-items:center}.sw input{width:24px;min-height:24px;accent-color:#0b62d6}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#fwho{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#err{color:light-dark(#b00020,#ff9aa8);margin:10px 0 0}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt">Add event</h2>
+<label id="scopeL">Change<select id="fscope"><option value="one">Only this date</option><option value="all">Every date</option></select></label>
+<label>Title<input id="ftitle" maxlength="120" required autocomplete="off"></label>
+<label class="sw"><input id="fall" type="checkbox">All day</label>
+<div class="two"><label>Starts<input id="fdate" type="date" required></label><label class="tm">Start time<input id="ftime" type="time"></label>
+<label>Ends<input id="fend" type="date" required></label><label class="tm">End time<input id="fetime" type="time"></label>
+<label id="repL">Repeats<select id="frep"><option value="">Never</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="fortnightly">Every two weeks</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label><label id="untilL">Repeat until<input id="funtil" type="date"></label></div>
+<label class="sw" id="privL"><input id="fpriv" type="checkbox">Private: only I can see this</label>
+<p style="font-weight:600;margin:12px 0 0">Who for</p><div id="fwho"></div>
+<label>Note (optional)<input id="fnote" maxlength="300" autocomplete="off"></label>
+<p id="err" role="alert"></p>
+<div class="row"><button class="go" type="submit">Save</button><button type="button" id="cancel">Cancel</button><button type="button" id="del">Delete</button></div></form></dialog>
+<dialog id="names" aria-labelledby="nt"><form id="nf"><h2 id="nt">Family names</h2><p>Leave a box empty to hide it.</p><div id="nl" class="two"></div><p id="nerr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" id="ncancel">Cancel</button></div></form></dialog>
+</div></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const par=k=>{const[a,b,c]=String(k).split('-').map(Number);return new Date(a,b-1,c)};
+const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),mon=d=>plus(d,-((d.getDay()+6)%7));
+const gap=(a,b)=>Math.round((par(b)-par(a))/864e5),fmt=(d,o)=>d.toLocaleDateString('en-GB',o),N=8;
+const fill=a=>Array.from({length:N},(_,i)=>String(a?.[i]??''));
+let names=fill(['Everyone']),off=new Set(),cur=new Date(),mode='week',evs=[],store=null,loaded=false,edit=null,occ='',pick=new Set([0]);
+const who=e=>{const w=(Array.isArray(e.who)?e.who:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<N);return w.length?w:[0]};
+// Does event e have an occurrence that starts on day s?
+const starts=(e,s)=>{if(s<e.date||(e.skip||[]).includes(s))return false;if(s===e.date)return true;if(!e.repeat||(e.until&&s>e.until))return false;
+  const g=gap(e.date,s),a=par(e.date),b=par(s),last=new Date(b.getFullYear(),b.getMonth()+1,0).getDate(),dom=b.getDate()===Math.min(a.getDate(),last);
+  return e.repeat==='daily'||(e.repeat==='weekly'&&g%7===0)||(e.repeat==='fortnightly'&&g%14===0)||(e.repeat==='monthly'&&dom)||(e.repeat==='yearly'&&dom&&a.getMonth()===b.getMonth())};
+const len=e=>e.end>e.date?Math.min(gap(e.date,e.end),60):0;
+const on=k=>evs.flatMap(e=>{if(who(e).every(n=>off.has(n)))return[];for(let i=0;i<=len(e);i++){const s=key(plus(par(k),-i));if(starts(e,s))return[{e,s,i}]}return[]})
+  .sort((a,b)=>(a.i?'':a.e.time||'').localeCompare(b.i?'':b.e.time||''));
+const label=e=>who(e).map(n=>names[n]).filter(Boolean).join(', ');
+const when=({e,i})=>{const n=len(e);if(!e.time)return'';if(!n)return e.time+(e.endTime?' to '+e.endTime:'');return i===0?'from '+e.time:i===n&&e.endTime?'until '+e.endTime:''};
+const chip=o=>`<button class="ev c${who(o.e)[0]}" data-id="${esc(o.e.id)}" data-k="${o.s}">${esc(o.e.title)}<small>${esc([when(o),label(o.e),o.e.priv&&'Private'].filter(Boolean).join(' · '))}</small></button>`;
+const pills=(at,on)=>names.map((x,i)=>x?`<button type="button" class="who c${i}" data-${at}="${i}" aria-pressed="${on(i)}">${esc(x)}</button>`:'').join('');
+function draw(){
+  const today=key(new Date()),m=mode==='month',first=m?mon(new Date(cur.getFullYear(),cur.getMonth(),1)):mon(cur);
+  const n=!m?7:plus(first,35).getMonth()===cur.getMonth()?42:35;
+  $('title').textContent=m?fmt(cur,{month:'long',year:'numeric'}):key(first)===key(mon(new Date()))?'This week':fmt(first,{day:'numeric',month:'short'})+' to '+fmt(plus(first,6),{day:'numeric',month:'short'});
+  $('mode').textContent=m?'Week':'Month';$('grid').className=m?'m':'';
+  $('grid').innerHTML=Array.from({length:n},(_,i)=>{const d=plus(first,i),k=key(d);
+    return `<div class="day${k===today?' t':''}${m&&d.getMonth()!==cur.getMonth()?' out':''}"><button class="dh" data-new="${k}" aria-label="Add event on ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}"><span>${fmt(d,{weekday:'short'})}</span><b>${d.getDate()}</b></button><div class="evs">${on(k).map(chip).join('')}</div></div>`}).join('');
+  $('people').innerHTML=pills('p',i=>!off.has(i))+'<button id="rename">Edit names</button>'+(store?.out?'<button id="out">Sign out</button>':'');
+  const out=[],seen=new Set();for(let i=0;i<60&&out.length<8;i++){const k=key(plus(new Date(),i));for(const o of on(k))if(!seen.has(o.e.id)){seen.add(o.e.id);out.push([o,k])}}
+  $('soon').innerHTML=out.map(([o,k])=>`<li><time>${fmt(par(k),{weekday:'short',day:'numeric',month:'short'})}</time><b>${esc(o.e.title)}${when(o)?', '+esc(when(o)):''}</b><span class="tag c${who(o.e)[0]}">${esc(label(o.e))}</span></li>`).join('')||`<li>${loaded?'Nothing in the next 60 days.':'Loading.'}</li>`;
+}
+function say(t,undo){$('msg').textContent=t;if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo()};$('msg').append(b)}}
+const drawWho=()=>$('fwho').innerHTML=pills('w',i=>pick.has(i));
+function sync(){const all=$('fall').checked,one=edit?.repeat&&$('fscope').value==='one';document.querySelectorAll('.tm').forEach(x=>x.hidden=all);$('repL').hidden=!!one;$('untilL').hidden=!!one||!$('frep').value}
+function dates(){const one=edit?.repeat&&$('fscope').value==='one',s=one?occ:edit?.date||occ;$('fdate').value=s;$('fend').value=key(plus(par(s),edit?len(edit):0))}
+function open(e,k){edit=e;occ=k;pick=new Set(e?who(e):[0]);$('dt').textContent=e?'Edit event':'Add event';$('privL').hidden=!store?.priv;$('fpriv').checked=!!e?.priv;$('scopeL').hidden=!e?.repeat;$('fscope').value='one';
+  dates();$('fall').checked=e?!e.time:true;
+  for(const[i,v]of Object.entries({ftitle:e?.title,ftime:e?.time,fetime:e?.endTime,frep:e?.repeat,funtil:e?.until,fnote:e?.note}))$(i).value=v||'';
+  $('err').textContent='';$('del').hidden=!e;drawWho();sync();$('dlg').showModal()}
+$('fscope').onchange=()=>{dates();sync()};$('fall').onchange=()=>{if(!$('fall').checked&&!$('ftime').value){$('ftime').value='09:00';$('fetime').value='10:00'}sync()};$('frep').onchange=sync;
+let was='';$('fdate').onfocus=()=>was=$('fdate').value;$('fdate').onchange=()=>{const v=$('fdate').value;if(!v)return;const g=was&&$('fend').value>=was?gap(was,$('fend').value):0;$('fend').value=key(plus(par(v),g));was=v};
+$('ftime').onchange=()=>{const v=$('ftime').value;if(v&&$('fend').value===$('fdate').value&&$('fetime').value<=v)$('fetime').value=v<'23:00'?String(+v.slice(0,2)+1).padStart(2,'0')+v.slice(2):'23:59'};
+const strip=e=>{const{id,...d}=structuredClone(e);return d},newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let busy=false;
+async function run(fn,done,box,undo){if(busy)return;if(!store){$(box).textContent='Not connected, so nothing was saved.';return}busy=true;
+  try{await fn();document.querySelectorAll('dialog[open]').forEach(d=>d.close());say(done,undo)}catch(x){$(box).textContent='That did not save. Check your connection and try again.'}busy=false}
+const skipOne=(e,k)=>store.set(e.id,{...strip(e),skip:[...(e.skip||[]),k]});
+$('f').onsubmit=ev=>{ev.preventDefault();const g=i=>$(i).value,all=$('fall').checked,one=edit?.repeat&&g('fscope')==='one',bad=t=>$('err').textContent=t;
+  if(!g('ftitle').trim())return bad('Give the event a title.');if(!g('fdate')||!g('fend'))return bad('Choose a start and end date.');if(g('fend')<g('fdate'))return bad('It ends before it starts.');
+  if(!all&&!g('ftime'))return bad('Choose a start time, or tick All day.');if(!all&&g('fend')===g('fdate')&&g('fetime')&&g('fetime')<g('ftime'))return bad('It ends before it starts.');
+  const rep=one?'':g('frep');if(rep&&g('funtil')&&g('funtil')<g('fdate'))return bad('The repeat stops before the first date.');
+  const d={title:g('ftitle').trim(),date:g('fdate'),end:g('fend'),time:all?'':g('ftime'),endTime:all?'':g('fetime'),repeat:rep,until:rep?g('funtil'):'',note:g('fnote').trim(),who:[...pick].sort(),skip:!one&&rep?edit?.skip||[]:[]};if(store?.priv)d.priv=$('fpriv').checked;
+  const e=edit,k=occ;run(async()=>{if(one){const id=newId();await store.set(id,d);try{await skipOne(e,k)}catch(x){await store.del(id).catch(()=>{});throw x}}else await store.set(e?.id||newId(),d)},'Saved.','err')};
+$('del').onclick=()=>{const e=edit,k=occ,back=()=>run(()=>store.set(e.id,strip(e)),'Restored.','msg');
+  if(e.repeat&&$('fscope').value==='one')run(()=>skipOne(e,k),`Removed “${e.title}” on ${fmt(par(k),{day:'numeric',month:'short'})}.`,'err',back);
+  else run(()=>store.del(e.id),`Deleted “${e.title}”.`,'err',back)};
+$('cancel').onclick=()=>$('dlg').close();$('ncancel').onclick=()=>$('names').close();
+$('fwho').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;const n=+b.dataset.w;if(n===0)pick=new Set([0]);else{pick.delete(0);pick.has(n)?pick.delete(n):pick.add(n);if(!pick.size)pick.add(0)}drawWho()};
+$('people').onclick=e=>{if(e.target.id==='out')return store.out();if(e.target.id==='rename'){$('nl').innerHTML=names.map((x,i)=>`<label>${i?'Person '+i:'Whole family'}<input id="n${i}" maxlength="20" ${i?'':'required'} value="${esc(x)}"></label>`).join('');$('nerr').textContent='';$('names').showModal();return}
+  const b=e.target.closest('[data-p]');if(b){const n=+b.dataset.p;off.has(n)?off.delete(n):off.add(n);draw()}};
+$('nf').onsubmit=e=>{e.preventDefault();const l=names.map((x,i)=>$('n'+i).value.trim());run(()=>store.names(l),'Names saved.','nerr')};
+$('grid').onclick=e=>{const v=e.target.closest('[data-id]'),n=e.target.closest('[data-new]');if(v){const x=evs.find(q=>q.id===v.dataset.id);if(x)open(x,v.dataset.k)}else if(n)open(null,n.dataset.new)};
+$('add').onclick=()=>open(null,key(mode==='week'&&key(mon(cur))!==key(mon(new Date()))?mon(cur):new Date()));
+const step=n=>{cur=mode==='month'?new Date(cur.getFullYear(),cur.getMonth()+n,1):plus(cur,7*n);draw()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('now').onclick=()=>{cur=new Date();draw()};$('mode').onclick=()=>{mode=mode==='week'?'month':'week';draw()};
+const gotEvents=l=>{if(!loaded)say('');loaded=true;evs=l.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));draw()},gotNames=n=>{if(Array.isArray(n)&&n[0]){names=fill(n);draw()}};
+const F=['fscope','ftitle','fdate','fend','ftime','fetime','frep','funtil','fnote'],hot=window.claude?.hot;
+hot?.snapshot?.(()=>({cur:key(cur),mode,off:[...off],form:$('dlg').open?{edit,occ,all:$('fall').checked,priv:$('fpriv').checked,pick:[...pick],v:F.map(i=>$(i).value)}:null}));
+const start=s=>{if(s?.cur){cur=par(s.cur);mode=s.mode;off=new Set(s.off)}draw();if(s?.form){open(s.form.edit,s.form.occ);pick=new Set(s.form.pick);F.forEach((i,n)=>$(i).value=s.form.v[n]);$('fall').checked=s.form.all;$('fpriv').checked=s.form.priv;drawWho();sync()}};
+hot?.ready?hot.ready(start):start(hot?.data);
+
+// Storage: Claude's database inside Claude, Supabase on the hosted site, memory only if neither is set up.
+const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+async function claudeStore(){const db=await window.claude.use('db');if(!db)throw 0;
+  store={set:(id,d)=>db.doc('events/'+id).set(d),del:id=>db.doc('events/'+id).delete(),names:l=>db.doc('settings/people').set({names:l})};
+  const bad=()=>say('Could not load the calendar. Reopen the page.');
+  db.collection('events').onSnapshot(s=>gotEvents(s.docs.map(d=>({...d.data(),id:d.id}))),bad);db.doc('settings/people').onSnapshot(s=>s.exists&&gotNames(s.data().names),()=>{})}
+async function supaStore(c){await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');const sb=window.supabase.createClient(c.url,c.key);
+  const ok=async q=>{const{data,error}=await q;if(error)throw error;return data};let live=null,uid=null;
+  const load=async()=>{try{const[a,b]=await Promise.all([ok(sb.from('events').select('id,data,owner')),ok(sb.from('settings').select('data').eq('id','people'))]);gotNames(b[0]?.data?.names);gotEvents(a.map(r=>({...r.data,id:r.id,priv:!!r.owner})))}catch(x){say('Could not refresh the calendar. Check your connection.')}};
+  const enter=()=>{$('login').hidden=true;$('app').hidden=false;store={
+    priv:true,set:async(id,{priv,...data})=>{await ok(sb.from('events').upsert({id,data,owner:priv?uid:null}));await load()},del:async id=>{await ok(sb.from('events').delete().eq('id',id));await load()},
+    names:async l=>{await ok(sb.from('settings').upsert({id:'people',data:{names:l}}));await load()},out:()=>sb.auth.signOut({scope:'local'})};
+    load();live??=sb.channel('family').on('postgres_changes',{event:'*',schema:'public'},load).subscribe()};
+  const leave=()=>{store=null;evs=[];names=fill(['Everyone']);loaded=false;if(live){sb.removeChannel(live);live=null}document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();$('app').hidden=true;$('login').hidden=false};
+  $('login').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';const{error}=await sb.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lpass').value});$('lpass').value='';if(error)$('lerr').textContent=error.status===400?'That email and password do not match.':'Could not sign in. Try again in a minute.'};
+  leave();let inn=false;sb.auth.onAuthStateChange((_,s)=>setTimeout(()=>{if(!!s===inn)return;inn=!!s;uid=s?.user?.id||null;inn?enter():leave()},0));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store)load()})}
+function memoryStore(){let l=[];store={set:async(id,d)=>{l=l.filter(e=>e.id!==id).concat({...d,id});gotEvents(l)},del:async id=>{l=l.filter(e=>e.id!==id);gotEvents(l)},names:async n=>gotNames(n)};gotEvents(l);say('Preview only: nothing here is saved.')}
+(async()=>{try{if(window.claude?.use)return await claudeStore();await script('config.js').catch(()=>{});const c=window.FAMILY;c?.url&&c?.key?await supaStore(c):memoryStore()}catch(x){say('Could not connect to the calendar. Check your connection and reload.')}})();
+}
+</script></body></html>
