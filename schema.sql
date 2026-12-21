@@ -7,7 +7,7 @@ alter table public.members enable row level security;
 alter table public.events enable row level security;
 alter table public.settings enable row level security;
 revoke all on public.members, public.events, public.settings from anon;
-revoke all on public.members from authenticated;
+revoke all on public.members, public.events, public.settings from authenticated;
 grant select on public.members to authenticated;
 grant select, insert, update, delete on public.events, public.settings to authenticated;
 create policy "own row" on public.members for select to authenticated using (user_id = (select auth.uid()));
