@@ -82,7 +82,7 @@ dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}la
 <label>Note (optional)<input id="tnote" maxlength="400" autocomplete="off"></label>
 <p id="terr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><button type="button" id="tdel">Delete</button></div></form></dialog>
 <dialog id="wdlg" aria-labelledby="wt"><form id="wf"><h2 id="wt">Move to another day</h2><label>Date<input id="wdate" type="date" required></label><p id="werr" role="alert"></p><div class="row"><button class="go">Move</button><button type="button" id="wnone">No date</button><button type="button" data-close>Cancel</button></div></form></dialog>
-<dialog id="pdlg" aria-labelledby="pt"><form id="pf"><h2 id="pt">New project</h2><label>Name<input id="pname" maxlength="60" required autocomplete="off" placeholder="House"></label><label>Who can see it<select id="pvis"><option value="mine">Only me</option><option value="shared">Both of us</option></select></label><p id="perr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><button type="button" id="pdel">Delete</button></div></form></dialog>
+<dialog id="pdlg" aria-labelledby="pt"><form id="pf"><h2 id="pt">New project</h2><label>Name<input id="pname" maxlength="60" required autocomplete="off" placeholder="House"></label><label>Who can see it<select id="pvis"><option value="mine">Only me</option><option value="shared">Both of us</option></select></label><label class="sw" id="plockL"><input id="plock" type="checkbox">Always private: nothing in it can be shared</label><p id="perr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><button type="button" id="pdel">Delete</button></div></form></dialog>
 <dialog id="names" aria-labelledby="nt"><form id="nf"><h2 id="nt">Family names</h2><p>Leave a box empty to hide it.</p><div id="nl" class="two"></div><p id="nerr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" id="ncancel">Cancel</button></div></form></dialog>
 </div></main>
 <script>
@@ -143,13 +143,14 @@ function drawTodos(today){
 }
 let tedit=null,wid=null,pedit=null,sure=false;
 const upd=(t,ch,msg)=>{const old={};for(const k in ch)old[k]=t[k]??'';run(()=>store.todo({...t,...ch}),msg,'msg',()=>run(()=>store.todo({...t,...old}),'Put back.','msg'))};
-function fillProj(){const v=$('twho').value,c=$('tproj').value;$('tproj').innerHTML='<option value="">None</option>'+projs.filter(p=>v==='shared'?!p.owner:p.owner===me).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('tproj').value=c;if($('tproj').selectedIndex<0)$('tproj').value='';$('tprojL').hidden=v==='send';$('thideL').hidden=v!=='shared'}
+function fillProj(){const v=$('twho').value,c=$('tproj').value;$('tproj').innerHTML='<option value="">None</option>'+projs.filter(p=>v==='shared'?!p.owner:p.owner===me).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('tproj').value=c;if($('tproj').selectedIndex<0)$('tproj').value='';$('tprojL').hidden=v==='send';whoLock();$('thideL').hidden=v!=='shared'}
 function openTodo(t,d='',p=''){tedit=t;const pr=projs.find(x=>x.id===(t?t.project:p)),own=t?t.owner:pr?pr.owner:seg==='shared'&&mode==='inbox'?null:me;$('tdt').textContent=t?'Edit to-do':'Add to-do';$('ttitle').value=t?.title||'';$('tdate').value=t?t.date||'':d;$('tnote').value=t?.note||'';$('thide').checked=!!t?.nowall;
-  $('twho').innerHTML='<option value="mine">Mine, private</option><option value="shared">Shared, both of us</option>'+(!t&&mate()?`<option value="send">Send to ${esc(pname(mate()))}</option>`:'');$('twho').value=own?'mine':'shared';fillProj();$('tproj').value=pr?.id||'';$('terr').textContent='';$('tdel').hidden=!t;$('tdlg').showModal()}
-$('twho').onchange=fillProj;
+  $('twho').innerHTML='<option value="mine">Mine, private</option><option value="shared">Shared, both of us</option>'+(!t&&mate()?`<option value="send">Send to ${esc(pname(mate()))}</option>`:'');$('twho').value=own?'mine':'shared';fillProj();$('tproj').value=pr?.id||'';whoLock();$('terr').textContent='';$('tdel').hidden=!t;$('tdlg').showModal()}
+function whoLock(){const pr=projs.find(x=>x.id===$('tproj').value),l=!!pr?.always;$('twho').querySelectorAll('option:not([value=mine])').forEach(o=>o.disabled=l);$('tprojL').title=l?'Always private. Choose None first to share it.':''}
+$('twho').onchange=fillProj;$('tproj').onchange=whoLock;
 $('tdlg').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)$('tdate').value=q.dataset.q===''?'':key(plus(new Date(),+q.dataset.q))});
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
-$('tf').onsubmit=e=>{e.preventDefault();const title=$('ttitle').value.trim(),v=$('twho').value;if(!title)return $('terr').textContent='Say what needs doing.';
+$('tf').onsubmit=e=>{e.preventDefault();const title=$('ttitle').value.trim(),v=projs.find(x=>x.id===$('tproj').value)?.always?'mine':$('twho').value;if(!title)return $('terr').textContent='Say what needs doing.';
   const f={title,date:$('tdate').value,note:$('tnote').value.trim(),project:v==='send'?null:$('tproj').value||null,nowall:v==='shared'&&$('thide').checked||undefined};
   if(tedit)run(()=>store.todo({...tedit,...f,owner:v==='shared'?null:me}),'Saved.','terr');
   else run(()=>store.todo({...f,id:newId(),owner:v==='shared'?null:v==='send'?mate():me,sender:v==='send'?me:null,state:v==='send'?'pending':'open',at:new Date().toISOString()},true),v==='send'?`Sent to ${pname(mate())}.`:f.date||f.project||mode==='inbox'?'Saved.':'Saved to your Inbox.','terr')};
@@ -157,8 +158,10 @@ const delTodo=(t,box)=>run(()=>store.delTodo(t.id),`Deleted “${t.title}”.`,b
 $('tdel').onclick=()=>delTodo(tedit,'terr');
 $('wf').onsubmit=e=>{e.preventDefault();const t=todos.find(x=>x.id===wid),d=$('wdate').value;if(!t||!d)return;$('wdlg').close();upd(t,{date:d},`Moved to ${day(d)}.`)};
 $('wnone').onclick=()=>{const t=todos.find(x=>x.id===wid);$('wdlg').close();if(t)upd(t,{date:''},t.project?'Date removed.':'Moved to the Inbox.')};
-function openProj(p){pedit=p;sure=false;$('pt').textContent=p?'Edit project':'New project';$('pname').value=p?.name||'';$('pvis').value=(p?p.owner:seg==='mine')?'mine':'shared';$('perr').textContent='';$('pdel').hidden=!p;$('pdel').textContent='Delete';$('pdlg').showModal()}
-$('pf').onsubmit=e=>{e.preventDefault();const name=$('pname').value.trim();if(!name)return $('perr').textContent='Give the project a name.';const v=$('pvis').value;run(async()=>{await store.proj({id:pedit?.id||newId(),name,owner:v==='mine'?me:null},!pedit);seg=v;draw()},'Saved.','perr')};
+function openProj(p){pedit=p;sure=false;$('pt').textContent=p?'Edit project':'New project';$('pname').value=p?.name||'';$('pvis').value=(p?p.owner:seg==='mine')?'mine':'shared';$('plock').checked=!!p?.always;lockSync();$('perr').textContent='';$('pdel').hidden=!p;$('pdel').textContent='Delete';$('pdlg').showModal()}
+function lockSync(){const l=$('plock').checked;if(l)$('pvis').value='mine';$('pvis').disabled=l;$('plockL').hidden=$('pvis').value!=='mine'}
+$('pvis').onchange=lockSync;$('plock').onchange=lockSync;
+$('pf').onsubmit=e=>{e.preventDefault();const name=$('pname').value.trim();if(!name)return $('perr').textContent='Give the project a name.';const always=$('plock').checked,v=always?'mine':$('pvis').value;run(async()=>{await store.proj({id:pedit?.id||newId(),name,owner:v==='mine'?me:null,always},!pedit);seg=v;draw()},'Saved.','perr')};
 $('pdel').onclick=()=>{const n=todos.filter(t=>t.project===pedit.id).length;if(!sure){sure=true;$('perr').textContent=n?`This also deletes its ${n} job${n>1?'s':''}, including completed ones, and can't be undone.`:"This can't be undone.";$('pdel').textContent='Yes, delete it';return}run(()=>store.delProj(pedit.id),`Deleted “${pedit.name}”.`,'perr')};
 $('seg').onclick=e=>{const b=e.target.closest('[data-seg]');if(b){seg=b.dataset.seg;draw()}};
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=todos.find(x=>x.id===b.dataset.i);
@@ -208,7 +211,7 @@ const start=s=>{if(s?.cur){cur=par(s.cur);mode=s.mode;off=new Set(s.off)}draw();
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Phones keep an old copy of the page. When the app is opened, load the newest one. Raise VER with every change.
-const VER='2026-12-22-1';let checked=0;
+const VER='2026-12-22-2';let checked=0;
 async function update(){if(window.claude||Date.now()-checked<60000||document.querySelector('dialog[open]')||$('lpass').value)return;checked=Date.now();
   try{const t=await(await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='([\w-]+)'/)?.[1];
     if(v&&v!==VER&&!location.search.includes(v)&&!document.querySelector('dialog[open]')&&!$('lpass').value)location.replace(location.pathname+'?v='+v)}catch(x){}}
@@ -218,11 +221,11 @@ $('ver').textContent='Version '+VER;update();document.addEventListener('visibili
 const script=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 async function supaStore(c){await script('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js');const sb=window.supabase.createClient(c.url,c.key);
   const ok=async q=>{const{data,error}=await q;if(error)throw error;return data};let live=null,uid=null,soon=0;
-  const load=async()=>{try{const[a,b,c,d]=await Promise.all([ok(sb.from('events').select('id,data,owner')),ok(sb.from('settings').select('id,data')),ok(sb.from('projects').select('id,data,owner')),ok(sb.from('todos').select('id,data,owner,project,sender,state'))]);if(!store)return;me=uid;logins=b.find(r=>r.id==='logins')?.data||{};projs=c.map(r=>({id:r.id,owner:r.owner,name:String(r.data.name||'')}));todos=d.map(({data,...r})=>({...data,...r}));gotNames(b.find(r=>r.id==='people')?.data?.names);gotEvents(a.map(r=>({...r.data,id:r.id,priv:!!r.owner})))}catch(x){say('Could not refresh the calendar. Check your connection.')}};
+  const load=async()=>{try{const[a,b,c,d]=await Promise.all([ok(sb.from('events').select('id,data,owner')),ok(sb.from('settings').select('id,data')),ok(sb.from('projects').select('id,data,owner')),ok(sb.from('todos').select('id,data,owner,project,sender,state'))]);if(!store)return;me=uid;logins=b.find(r=>r.id==='logins')?.data||{};projs=c.map(r=>({id:r.id,owner:r.owner,name:String(r.data.name||''),always:!!r.data.always}));todos=d.map(({data,...r})=>({...data,...r}));gotNames(b.find(r=>r.id==='people')?.data?.names);gotEvents(a.map(r=>({...r.data,id:r.id,priv:!!r.owner})))}catch(x){say('Could not refresh the calendar. Check your connection.')}};
   const enter=()=>{$('login').hidden=true;$('app').hidden=false;store={
     priv:true,set:async(id,{priv,...data})=>{await ok(sb.from('events').upsert({id,data,owner:priv?uid:null}));await load()},del:async id=>{await ok(sb.from('events').delete().eq('id',id));await load()},
     names:async l=>{await ok(sb.from('settings').upsert({id:'people',data:{names:l}}));await load()},todo:async(t,fresh)=>{const{id,owner,project,sender,state,...data}=t,row={owner,project:project||null,sender:sender||null,state,data};await ok(fresh?sb.from('todos').insert({id,...row}):sb.from('todos').update(row).eq('id',id));await load()},delTodo:async id=>{await ok(sb.from('todos').delete().eq('id',id));await load()},
-    proj:async({id,owner,name},fresh)=>{await ok(fresh?sb.from('projects').insert({id,owner,data:{name}}):sb.from('projects').update({owner,data:{name}}).eq('id',id));await load()},delProj:async id=>{await ok(sb.from('projects').delete().eq('id',id));await load()},
+    proj:async({id,owner,name,always},fresh)=>{const data=always?{name,always:true}:{name};await ok(fresh?sb.from('projects').insert({id,owner,data}):sb.from('projects').update({owner,data}).eq('id',id));await load()},delProj:async id=>{await ok(sb.from('projects').delete().eq('id',id));await load()},
     out:()=>sb.auth.signOut({scope:'local'})};
     load();live??=sb.channel('family').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(soon);soon=setTimeout(load,250)}).subscribe()};
   const leave=()=>{store=null;evs=[];todos=[];projs=[];me=null;logins={};names=fill(['Everyone']);loaded=false;if(live){sb.removeChannel(live);live=null}document.querySelectorAll('dialog[open]').forEach(d=>d.close());draw();$('app').hidden=true;$('login').hidden=false};
