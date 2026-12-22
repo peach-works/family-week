@@ -69,8 +69,8 @@ button{font:inherit;border:0;background:none;color:inherit;padding:0}#login butt
   }
   function take(g) {
     var i; if (!g.s.length) { $('st').innerHTML = 'This login has no access yet'; return; }
-    evs = []; for (i = 0; i < g.e.length; i++) if (/^\d{4}-\d\d-\d\d$/.test(g.e[i].data.date)) evs.push(g.e[i].data);
-    todos = []; for (i = 0; i < g.t.length; i++) { g.t[i].data.project = g.t[i].project; todos.push(g.t[i].data); }
+    evs = []; for (i = 0; i < g.e.length; i++) if (!g.e[i].data.nowall && /^\d{4}-\d\d-\d\d$/.test(g.e[i].data.date)) evs.push(g.e[i].data);
+    todos = []; for (i = 0; i < g.t.length; i++) { if (g.t[i].data.nowall) continue; g.t[i].data.project = g.t[i].project; todos.push(g.t[i].data); }
     projs = {}; for (i = 0; i < g.p.length; i++) projs[g.p[i].id] = g.p[i].data.name;
     lastOk = new Date(); draw();
   }

@@ -67,6 +67,7 @@ dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}la
 <label>Ends<input id="fend" type="date" required></label><label class="tm">End time<input id="fetime" type="time"></label>
 <label id="repL">Repeats<select id="frep"><option value="">Never</option><option value="daily">Every day</option><option value="weekly">Every week</option><option value="fortnightly">Every two weeks</option><option value="monthly">Every month</option><option value="yearly">Every year</option></select></label><label id="untilL">Repeat until<input id="funtil" type="date"></label></div>
 <label class="sw" id="privL"><input id="fpriv" type="checkbox">Private: only I can see this</label>
+<label class="sw" id="hideL"><input id="fhide" type="checkbox">Hide from the iPad</label>
 <p style="font-weight:600;margin:12px 0 0">Who for</p><div id="fwho"></div>
 <label>Note (optional)<input id="fnote" maxlength="300" autocomplete="off"></label>
 <p id="err" role="alert"></p>
@@ -77,6 +78,7 @@ dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}la
 <div class="row" style="margin:8px 0 0"><button type="button" data-q="0">Today</button><button type="button" data-q="1">Tomorrow</button><button type="button" data-q="">No date</button></div>
 <label id="twhoL">Whose list<select id="twho"></select></label>
 <label id="tprojL">Project<select id="tproj"></select></label>
+<label class="sw" id="thideL"><input id="thide" type="checkbox">Hide from the iPad</label>
 <label>Note (optional)<input id="tnote" maxlength="400" autocomplete="off"></label>
 <p id="terr" role="alert"></p><div class="row"><button class="go">Save</button><button type="button" data-close>Cancel</button><button type="button" id="tdel">Delete</button></div></form></dialog>
 <dialog id="wdlg" aria-labelledby="wt"><form id="wf"><h2 id="wt">Move to another day</h2><label>Date<input id="wdate" type="date" required></label><p id="werr" role="alert"></p><div class="row"><button class="go">Move</button><button type="button" id="wnone">No date</button><button type="button" data-close>Cancel</button></div></form></dialog>
@@ -102,7 +104,7 @@ const on=k=>evs.flatMap(e=>{if(who(e).every(n=>off.has(n)))return[];for(let i=0;
   .sort((a,b)=>(a.i?'':a.e.time||'').localeCompare(b.i?'':b.e.time||''));
 const label=e=>who(e).map(n=>names[n]).filter(Boolean).join(', ');
 const when=({e,i})=>{const n=len(e);if(!e.time)return'';if(!n)return e.time+(e.endTime?' to '+e.endTime:'');return i===0?'from '+e.time:i===n&&e.endTime?'until '+e.endTime:''};
-const chip=o=>`<button class="ev c${who(o.e)[0]}" data-id="${esc(o.e.id)}" data-k="${o.s}">${esc(o.e.title)}<small>${esc([when(o),label(o.e),o.e.priv&&'Private'].filter(Boolean).join(' · '))}</small></button>`;
+const chip=o=>`<button class="ev c${who(o.e)[0]}" data-id="${esc(o.e.id)}" data-k="${o.s}">${esc(o.e.title)}<small>${esc([when(o),label(o.e),o.e.priv&&'Private',o.e.nowall&&'Not on iPad'].filter(Boolean).join(' · '))}</small></button>`;
 const bars=e=>who(e).map(n=>`<i class="c${n}"></i>`).join('');
 const line=o=>{const{e,i}=o,n=len(e),t=!e.time?'All day':!n||i===0?e.time:i===n&&e.endTime?'to '+e.endTime:'All day';return `<button class="ln" data-id="${esc(e.id)}" data-k="${o.s}" aria-label="${esc([t,e.title,label(e)].join(', '))}">${bars(e)}<time>${esc(t)}</time><span>${esc(e.title)}</span>${e.priv?'<em>Private</em>':''}</button>`};
 const pills=(at,on)=>names.map((x,i)=>x?`<button type="button" class="who c${i}" data-${at}="${i}" aria-pressed="${on(i)}">${esc(x)}</button>`:'').join('');
@@ -122,7 +124,7 @@ function draw(){
 let hush;// To-dos
 const pname=u=>names[logins[u]]||'the other person',mate=()=>Object.keys(logins).find(u=>u!==me),mineT=t=>t.state==='open'&&(!t.owner||t.owner===me),byDate=(a,b)=>(a.date||'9').localeCompare(b.date||'9')||(a.at||'').localeCompare(b.at||'');
 const day=k=>k===key(new Date())?'Today':k===key(plus(new Date(),1))?'Tomorrow':fmt(par(k),{weekday:'short',day:'numeric',month:'short'});
-function item(t,ctx){const late=t.date&&t.date<key(new Date()),p=projs.find(x=>x.id===t.project),m=[ctx!=='p'&&p&&esc(p.name),t.date&&(ctx!=='t'||late)&&`<span class="${late?'late':''}">${late?'From ':''}${esc(day(t.date))}</span>`,ctx==='t'&&!t.owner&&'Shared',t.sender&&t.sender!==me&&'From '+esc(pname(t.sender)),t.note&&esc(t.note)].filter(Boolean).join(' · '),id=esc(t.id),b=(a,x,c='')=>`<button data-a="${a}" data-i="${id}" class="${c}">${x}</button>`;
+function item(t,ctx){const late=t.date&&t.date<key(new Date()),p=projs.find(x=>x.id===t.project),m=[ctx!=='p'&&p&&esc(p.name),t.date&&(ctx!=='t'||late)&&`<span class="${late?'late':''}">${late?'From ':''}${esc(day(t.date))}</span>`,ctx==='t'&&!t.owner&&'Shared',!t.owner&&t.nowall&&'Not on iPad',t.sender&&t.sender!==me&&'From '+esc(pname(t.sender)),t.note&&esc(t.note)].filter(Boolean).join(' · '),id=esc(t.id),b=(a,x,c='')=>`<button data-a="${a}" data-i="${id}" class="${c}">${x}</button>`;
   return `<div class="sw2"><div class="tk"><button class="ck" data-a="done" data-i="${id}" aria-label="Complete ${esc(t.title)}"></button><button class="tt" data-a="edit" data-i="${id}">${esc(t.title)}${m?`<small>${m}</small>`:''}</button><button class="mo" data-a="more" aria-label="Options for ${esc(t.title)}">&#8943;</button></div><div class="ac">${b('tom','Tomorrow','d1')}${b('when','Date')}${b('done','Done','ok')}${b('del','Delete','x')}</div></div>`}
 function drawTodos(today){
   const open=todos.filter(t=>mineT(t)&&!t.done).sort(byDate),reqs=todos.filter(t=>t.state==='pending'&&t.owner===me);
@@ -141,14 +143,14 @@ function drawTodos(today){
 }
 let tedit=null,wid=null,pedit=null,sure=false;
 const upd=(t,ch,msg)=>{const old={};for(const k in ch)old[k]=t[k]??'';run(()=>store.todo({...t,...ch}),msg,'msg',()=>run(()=>store.todo({...t,...old}),'Put back.','msg'))};
-function fillProj(){const v=$('twho').value,c=$('tproj').value;$('tproj').innerHTML='<option value="">None</option>'+projs.filter(p=>v==='shared'?!p.owner:p.owner===me).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('tproj').value=c;if($('tproj').selectedIndex<0)$('tproj').value='';$('tprojL').hidden=v==='send'}
-function openTodo(t,d='',p=''){tedit=t;const pr=projs.find(x=>x.id===(t?t.project:p)),own=t?t.owner:pr?pr.owner:seg==='shared'&&mode==='inbox'?null:me;$('tdt').textContent=t?'Edit to-do':'Add to-do';$('ttitle').value=t?.title||'';$('tdate').value=t?t.date||'':d;$('tnote').value=t?.note||'';
+function fillProj(){const v=$('twho').value,c=$('tproj').value;$('tproj').innerHTML='<option value="">None</option>'+projs.filter(p=>v==='shared'?!p.owner:p.owner===me).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');$('tproj').value=c;if($('tproj').selectedIndex<0)$('tproj').value='';$('tprojL').hidden=v==='send';$('thideL').hidden=v!=='shared'}
+function openTodo(t,d='',p=''){tedit=t;const pr=projs.find(x=>x.id===(t?t.project:p)),own=t?t.owner:pr?pr.owner:seg==='shared'&&mode==='inbox'?null:me;$('tdt').textContent=t?'Edit to-do':'Add to-do';$('ttitle').value=t?.title||'';$('tdate').value=t?t.date||'':d;$('tnote').value=t?.note||'';$('thide').checked=!!t?.nowall;
   $('twho').innerHTML='<option value="mine">Mine, private</option><option value="shared">Shared, both of us</option>'+(!t&&mate()?`<option value="send">Send to ${esc(pname(mate()))}</option>`:'');$('twho').value=own?'mine':'shared';fillProj();$('tproj').value=pr?.id||'';$('terr').textContent='';$('tdel').hidden=!t;$('tdlg').showModal()}
 $('twho').onchange=fillProj;
 $('tdlg').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q)$('tdate').value=q.dataset.q===''?'':key(plus(new Date(),+q.dataset.q))});
 document.addEventListener('click',e=>{if(e.target.closest('[data-close]'))e.target.closest('dialog').close()});
 $('tf').onsubmit=e=>{e.preventDefault();const title=$('ttitle').value.trim(),v=$('twho').value;if(!title)return $('terr').textContent='Say what needs doing.';
-  const f={title,date:$('tdate').value,note:$('tnote').value.trim(),project:v==='send'?null:$('tproj').value||null};
+  const f={title,date:$('tdate').value,note:$('tnote').value.trim(),project:v==='send'?null:$('tproj').value||null,nowall:v==='shared'&&$('thide').checked||undefined};
   if(tedit)run(()=>store.todo({...tedit,...f,owner:v==='shared'?null:me}),'Saved.','terr');
   else run(()=>store.todo({...f,id:newId(),owner:v==='shared'?null:v==='send'?mate():me,sender:v==='send'?me:null,state:v==='send'?'pending':'open',at:new Date().toISOString()},true),v==='send'?`Sent to ${pname(mate())}.`:f.date||f.project||mode==='inbox'?'Saved.':'Saved to your Inbox.','terr')};
 const delTodo=(t,box)=>run(()=>store.delTodo(t.id),`Deleted “${t.title}”.`,box,()=>run(()=>store.todo({...t,sender:null},true),'Restored.','msg'));
@@ -166,13 +168,13 @@ document.querySelector('main').addEventListener('click',e=>{const b=e.target.clo
   else if(a==='when'){wid=t.id;$('wdate').value=t.date||key(plus(new Date(),1));$('werr').textContent='';$('wdlg').showModal()}else if(a==='del')delTodo(t,'msg');else if(a==='yes')run(()=>store.todo({...t,state:'open'}),t.date?'Accepted.':'Accepted. It is in your Inbox.','msg');else if(a==='no')run(()=>store.todo({...t,state:'declined'}),'Declined.','msg');else if(a==='unsend')run(()=>store.delTodo(t.id),'Removed.','msg')});
 function say(t,undo){clearTimeout(hush);$('msg').textContent=t;if(undo||/^(Saved|Restored|Names|Put|Accepted|Declined|Sent|Removed)/.test(t))hush=setTimeout(()=>$('msg').textContent='',undo?10000:2500);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo()};$('msg').append(b)}}
 const drawWho=()=>$('fwho').innerHTML=pills('w',i=>pick.has(i));
-function sync(){const all=$('fall').checked,one=edit?.repeat&&$('fscope').value==='one';document.querySelectorAll('.tm').forEach(x=>x.hidden=all);$('repL').hidden=!!one;$('untilL').hidden=!!one||!$('frep').value}
+function sync(){$('hideL').hidden=!store?.priv||$('fpriv').checked;const all=$('fall').checked,one=edit?.repeat&&$('fscope').value==='one';document.querySelectorAll('.tm').forEach(x=>x.hidden=all);$('repL').hidden=!!one;$('untilL').hidden=!!one||!$('frep').value}
 function dates(){const one=edit?.repeat&&$('fscope').value==='one',s=one?occ:edit?.date||occ;$('fdate').value=s;$('fend').value=key(plus(par(s),edit?len(edit):0))}
-function open(e,k){edit=e;occ=k;pick=new Set(e?who(e):[0]);$('dt').textContent=e?'Edit event':'Add event';$('privL').hidden=!store?.priv;$('fpriv').checked=!!e?.priv;$('scopeL').hidden=!e?.repeat;$('fscope').value='one';
+function open(e,k){edit=e;occ=k;pick=new Set(e?who(e):[0]);$('dt').textContent=e?'Edit event':'Add event';$('privL').hidden=!store?.priv;$('fpriv').checked=!!e?.priv;$('fhide').checked=!!e?.nowall;$('scopeL').hidden=!e?.repeat;$('fscope').value='one';
   dates();$('fall').checked=e?!e.time:true;
   for(const[i,v]of Object.entries({ftitle:e?.title,ftime:e?.time,fetime:e?.endTime,frep:e?.repeat,funtil:e?.until,fnote:e?.note}))$(i).value=v||'';
   $('err').textContent='';$('del').hidden=!e;drawWho();sync();$('dlg').showModal()}
-$('fscope').onchange=()=>{dates();sync()};$('fall').onchange=()=>{if(!$('fall').checked&&!$('ftime').value){$('ftime').value='09:00';$('fetime').value='10:00'}sync()};$('frep').onchange=sync;
+$('fscope').onchange=()=>{dates();sync()};$('fpriv').onchange=sync;$('fall').onchange=()=>{if(!$('fall').checked&&!$('ftime').value){$('ftime').value='09:00';$('fetime').value='10:00'}sync()};$('frep').onchange=sync;
 let was='';$('fdate').onfocus=()=>was=$('fdate').value;$('fdate').onchange=()=>{const v=$('fdate').value;if(!v)return;const g=was&&$('fend').value>=was?gap(was,$('fend').value):0;$('fend').value=key(plus(par(v),g));was=v};
 $('ftime').onchange=()=>{const v=$('ftime').value;if(v&&$('fend').value===$('fdate').value&&$('fetime').value<=v)$('fetime').value=v<'23:00'?String(+v.slice(0,2)+1).padStart(2,'0')+v.slice(2):'23:59'};
 const strip=e=>{const{id,...d}=structuredClone(e);return d},newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -184,7 +186,7 @@ $('f').onsubmit=ev=>{ev.preventDefault();const g=i=>$(i).value,all=$('fall').che
   if(!g('ftitle').trim())return bad('Give the event a title.');if(!g('fdate')||!g('fend'))return bad('Choose a start and end date.');if(g('fend')<g('fdate'))return bad('It ends before it starts.');
   if(!all&&!g('ftime'))return bad('Choose a start time, or tick All day.');if(!all&&g('fend')===g('fdate')&&g('fetime')&&g('fetime')<g('ftime'))return bad('It ends before it starts.');
   const rep=one?'':g('frep');if(rep&&g('funtil')&&g('funtil')<g('fdate'))return bad('The repeat stops before the first date.');
-  const d={title:g('ftitle').trim(),date:g('fdate'),end:g('fend'),time:all?'':g('ftime'),endTime:all?'':g('fetime'),repeat:rep,until:rep?g('funtil'):'',note:g('fnote').trim(),who:[...pick].sort(),skip:!one&&rep?edit?.skip||[]:[]};if(store?.priv)d.priv=$('fpriv').checked;
+  const d={title:g('ftitle').trim(),date:g('fdate'),end:g('fend'),time:all?'':g('ftime'),endTime:all?'':g('fetime'),repeat:rep,until:rep?g('funtil'):'',note:g('fnote').trim(),who:[...pick].sort(),skip:!one&&rep?edit?.skip||[]:[]};if(store?.priv){d.priv=$('fpriv').checked;if(!d.priv&&$('fhide').checked)d.nowall=true}
   const e=edit,k=occ;run(async()=>{if(one){const id=newId();await store.set(id,d);try{await skipOne(e,k)}catch(x){await store.del(id).catch(()=>{});throw x}}else await store.set(e?.id||newId(),d)},'Saved.','err')};
 $('del').onclick=()=>{const e=edit,k=occ,back=()=>run(()=>store.set(e.id,strip(e)),'Restored.','msg');
   if(e.repeat&&$('fscope').value==='one')run(()=>skipOne(e,k),`Removed “${e.title}” on ${fmt(par(k),{day:'numeric',month:'short'})}.`,'err',back);
@@ -201,12 +203,12 @@ const step=n=>{cur=mode==='month'?new Date(cur.getFullYear(),cur.getMonth()+n,1)
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);document.querySelector('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;if(v===mode||v==='today')cur=new Date();mode=v;draw();scrollTo(0,0)};
 const gotEvents=l=>{if(!loaded)say('');loaded=true;evs=l.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));draw()},gotNames=n=>{if(Array.isArray(n)&&n[0]){names=fill(n);draw()}};
 const F=['fscope','ftitle','fdate','fend','ftime','fetime','frep','funtil','fnote'],hot=window.claude?.hot;
-hot?.snapshot?.(()=>({cur:key(cur),mode,off:[...off],form:$('dlg').open?{edit,occ,all:$('fall').checked,priv:$('fpriv').checked,pick:[...pick],v:F.map(i=>$(i).value)}:null}));
-const start=s=>{if(s?.cur){cur=par(s.cur);mode=s.mode;off=new Set(s.off)}draw();if(s?.form){open(s.form.edit,s.form.occ);pick=new Set(s.form.pick);F.forEach((i,n)=>$(i).value=s.form.v[n]);$('fall').checked=s.form.all;$('fpriv').checked=s.form.priv;drawWho();sync()}};
+hot?.snapshot?.(()=>({cur:key(cur),mode,off:[...off],form:$('dlg').open?{edit,occ,all:$('fall').checked,priv:$('fpriv').checked,hide:$('fhide').checked,pick:[...pick],v:F.map(i=>$(i).value)}:null}));
+const start=s=>{if(s?.cur){cur=par(s.cur);mode=s.mode;off=new Set(s.off)}draw();if(s?.form){open(s.form.edit,s.form.occ);pick=new Set(s.form.pick);F.forEach((i,n)=>$(i).value=s.form.v[n]);$('fall').checked=s.form.all;$('fpriv').checked=s.form.priv;$('fhide').checked=!!s.form.hide;drawWho();sync()}};
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Phones keep an old copy of the page. When the app is opened, load the newest one. Raise VER with every change.
-const VER='2026-12-21-4';let checked=0;
+const VER='2026-12-22-1';let checked=0;
 async function update(){if(window.claude||Date.now()-checked<60000||document.querySelector('dialog[open]')||$('lpass').value)return;checked=Date.now();
   try{const t=await(await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='([\w-]+)'/)?.[1];
     if(v&&v!==VER&&!location.search.includes(v)&&!document.querySelector('dialog[open]')&&!$('lpass').value)location.replace(location.pathname+'?v='+v)}catch(x){}}
