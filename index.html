@@ -49,12 +49,27 @@ header{margin-bottom:6px}header h1{flex:1;font-size:24px}header button{width:44p
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0}.seg [aria-pressed=true]{background:var(--btn);color:var(--btnt)}
 .no{color:var(--soft);margin:6px 0}details summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--soft);margin-top:16px}#bdg{display:inline-block;margin-left:4px;min-width:20px;border-radius:10px;background:#b3261e;color:#fff;font-size:13px;line-height:20px}
 nav{position:fixed;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}nav button{border:0;border-radius:0;min-height:56px;padding:0;color:var(--soft);background:none;border-top:3px solid transparent}nav [aria-current]{color:var(--ink);border-top-color:var(--ink);font-weight:800}
+.dsk,.ic,nav .n{display:none}#pj{max-width:680px;margin:auto}#pj .pm{flex:1;color:var(--soft);font-size:15px}
+@media(min-width:1000px){
+div.dsk{display:block}nav button.dsk{display:flex}nav{inset:0 auto 0 0;width:270px;display:flex;flex-direction:column;gap:1px;border-top:0;border-right:1px solid var(--line);background:light-dark(#fcfaf8,#1a1c22);padding:18px 12px 16px;overflow-y:auto}
+nav button{display:flex;align-items:center;gap:10px;min-height:38px;border:0;border-radius:8px;padding:0 10px;text-align:left;font-weight:400;color:var(--ink);flex:none}nav button:hover{background:light-dark(#f1eee9,#262a33)}
+nav [aria-current]{background:light-dark(#ffe8d9,#3b2a1f);color:light-dark(#a93400,#ffb48a);font-weight:600;border:0}
+.ic,nav .n{display:block}.ic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}nav .n{margin-left:auto;font-size:13px;color:var(--soft)}#bdg{margin-left:auto}#bdg:not([hidden])+.n{margin-left:6px}
+nav [data-v=today]{order:1}nav [data-v=inbox]{order:2}nav [data-v=week]{order:3}nav [data-v=month]{order:4}#sp{order:5}nav [data-v=people]{order:6;margin-top:auto}
+.brand{font-weight:800;font-size:20px;padding:0 10px 12px}nav .add{color:light-dark(#a93400,#ffb48a);font-weight:600}nav .add .ic{stroke-width:2}
+#sp h3{display:flex;align-items:center;font-size:14px;color:var(--soft);font-weight:600;margin:20px 10px 4px}#sp h3 button{margin-left:auto;min-height:28px;width:28px;padding:0;justify-content:center;color:var(--soft);font-size:20px}
+#sp .pj{width:100%}#sp .pj b{width:9px;height:9px;border-radius:50%;flex:none;margin:0 6px 0 6px;background:#0b62d6}#sp .pj.me b{background:#6b7280}#sp .pj span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sp .pj small{color:var(--soft);font-size:13px}
+main{margin-left:270px;max-width:none;padding:28px 48px 48px}#app>header,#msg,#hid{max-width:800px;margin-left:auto;margin-right:auto}#app[data-m=week]>:is(header,#msg,#hid){max-width:1000px}#app[data-m=month]>:is(header,#msg,#hid){max-width:1300px}header h1{font-size:30px}#add{display:none}
+#grid.w{max-width:1000px;min-height:calc(100dvh - 150px)}#grid.m{max-width:1300px;margin:auto}#today,#inbox,#pp,#pj{max-width:800px}
+.tk:hover{background:light-dark(#faf8f5,#1c1f26)}.ck::before{transition:background .15s}.ck:hover::before{border-color:#0b7a55}
+}
 </style>
 <section id="grid" aria-label="Calendar"></section>
 <section id="today" hidden><div id="rq1"></div><div id="tl"></div><div class="hd"><h2>To do today</h2><button data-a="new" data-d="today">Add to-do</button></div><div id="td"></div></section>
 <section id="inbox" hidden><div class="seg" id="seg"><button data-seg="mine">Personal</button><button data-seg="shared">Shared</button></div><div id="rq2"></div><div id="ib"></div></section>
+<section id="pj" hidden></section>
 <section id="pp" hidden><p>Each person's colour in the calendar. Tap a name to hide or show their events.</p><div class="row" id="people"></div><div class="row"><button id="rename">Edit names</button><button id="out">Sign out</button></div><p id="ver" style="color:var(--soft);font-size:14px"></p></section>
-<nav aria-label="Views"><button data-v="week">Week</button><button data-v="month">Month</button><button data-v="today">Today</button><button data-v="inbox">Inbox<span id="bdg" hidden></span></button><button data-v="people">People</button></nav>
+<nav aria-label="Views"><div class="dsk brand">Family week</div><button class="dsk add" data-a="new"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add to-do</button><button class="dsk add" id="sadd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>Add event</button><button data-v="week"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M9 10v10M15 10v10"/></svg>Week</button><button data-v="month"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M3.5 15h17M9 10v10M15 10v10"/></svg>Month</button><button data-v="today"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Today<span class="n" id="ntd"></span></button><button data-v="inbox"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l2.5-7.5h11L20 13v5.5H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>Inbox<span id="bdg" hidden></span><span class="n" id="nib"></span></button><button data-v="people"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.8-3.2 3-5 5.5-5s4.7 1.8 5.5 5"/><circle cx="16.5" cy="8" r="2.6"/><path d="M15.5 13.2c2.4-.2 4.4 1.4 5 4.3"/></svg>People</button><div class="dsk" id="sp"></div></nav>
 <style>
 dialog{border:0;border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 70px #0008}dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 12px}label{display:block;font-weight:600;margin-top:12px}label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:4px;font-weight:400}.sw{display:flex;gap:10px;align-items:center}.sw input{width:24px;min-height:24px;accent-color:#0b62d6}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#fwho{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}#err{color:light-dark(#b00020,#ff9aa8);margin:10px 0 0}
@@ -93,7 +108,7 @@ const par=k=>{const[a,b,c]=String(k).split('-').map(Number);return new Date(a,b-
 const plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),mon=d=>plus(d,-((d.getDay()+6)%7));
 const gap=(a,b)=>Math.round((par(b)-par(a))/864e5),fmt=(d,o)=>d.toLocaleDateString('en-GB',o),N=8;
 const fill=a=>Array.from({length:N},(_,i)=>String(a?.[i]??''));
-let names=fill(['Everyone']),off=new Set(),cur=new Date(),mode='week',evs=[],todos=[],projs=[],me=null,logins={},seg='mine',store=null,loaded=false,edit=null,occ='',pick=new Set([0]);
+let names=fill(['Everyone']),off=new Set(),cur=new Date(),mode='week',evs=[],todos=[],projs=[],me=null,logins={},seg='mine',pid=null,store=null,loaded=false,edit=null,occ='',pick=new Set([0]);
 const who=e=>{const w=(Array.isArray(e.who)?e.who:[]).filter(n=>Number.isInteger(n)&&n>=0&&n<N);return w.length?w:[0]};
 // Does event e have an occurrence that starts on day s?
 const starts=(e,s)=>{if(s<e.date||(e.skip||[]).includes(s))return false;if(s===e.date)return true;if(!e.repeat||(e.until&&s>e.until))return false;
@@ -111,10 +126,11 @@ const pills=(at,on)=>names.map((x,i)=>x?`<button type="button" class="who c${i}"
 function draw(){
   const today=key(new Date()),m=mode==='month',cal=m||mode==='week',first=m?mon(new Date(cur.getFullYear(),cur.getMonth(),1)):mon(cur);
   const n=!m?7:plus(first,35).getMonth()===cur.getMonth()?42:35;
-  $('title').textContent=mode==='people'?'People':mode==='inbox'?'Inbox':mode==='today'?fmt(new Date(),{weekday:'long',day:'numeric',month:'long'}):m?fmt(cur,{month:'long',year:'numeric'}):key(first)===key(mon(new Date()))?'This week':fmt(first,{day:'numeric',month:'short'})+' to '+fmt(plus(first,6),{day:'numeric',month:'short'});
-  $('prev').hidden=$('next').hidden=$('grid').hidden=!cal;$('today').hidden=mode!=='today';$('inbox').hidden=mode!=='inbox';$('pp').hidden=mode!=='people';$('hid').hidden=!off.size||mode==='people';
-  document.querySelectorAll('nav button').forEach(b=>b.dataset.v===mode?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
-  $('grid').className=m?'m':'w';$('add').setAttribute('aria-label',mode==='inbox'?'Add to-do':'Add event');
+  if(mode==='proj'&&!projs.some(p=>p.id===pid))mode='inbox';const pr=projs.find(p=>p.id===pid);
+  $('title').textContent=mode==='proj'?pr.name:mode==='people'?'People':mode==='inbox'?'Inbox':mode==='today'?fmt(new Date(),{weekday:'long',day:'numeric',month:'long'}):m?fmt(cur,{month:'long',year:'numeric'}):key(first)===key(mon(new Date()))?'This week':fmt(first,{day:'numeric',month:'short'})+' to '+fmt(plus(first,6),{day:'numeric',month:'short'});
+  $('prev').hidden=$('next').hidden=$('grid').hidden=!cal;$('today').hidden=mode!=='today';$('inbox').hidden=mode!=='inbox';$('pp').hidden=mode!=='people';$('pj').hidden=mode!=='proj';$('hid').hidden=!off.size||mode==='people';
+  document.querySelectorAll('nav button').forEach(b=>(b.dataset.v===mode||mode==='proj'&&b.dataset.pj===pid)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('grid').className=m?'m':'w';$('app').dataset.m=mode;$('add').setAttribute('aria-label',mode==='inbox'?'Add to-do':'Add event');
   if(mode==='week')$('grid').innerHTML=Array.from({length:7},(_,i)=>{const d=plus(first,i),k=key(d);return `<div class="wd${k===today?' t':''}"><button class="wh" data-new="${k}" aria-label="Add event on ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}"><b>${d.getDate()}</b><span>${fmt(d,{weekday:'short'})}</span></button><div>${on(k).map(line).join('')}</div></div>`}).join('');
   if(m)$('grid').innerHTML=Array.from({length:n},(_,i)=>{const d=plus(first,i),k=key(d);
     return `<div class="day${k===today?' t':''}${m&&d.getMonth()!==cur.getMonth()?' out':''}"><button class="dh" data-new="${k}" aria-label="Add event on ${fmt(d,{weekday:'long',day:'numeric',month:'long'})}">${m&&i>6?'':`<span>${fmt(d,{weekday:'short'})}</span>`}<b>${d.getDate()}</b></button><div class="evs">${on(k).map(chip).join('')}</div></div>`}).join('');
@@ -133,6 +149,12 @@ function drawTodos(today){
   $('td').innerHTML=open.filter(t=>t.date&&t.date<=today).map(t=>item(t,'t')).join('')||'<p class="no">Nothing to do today.</p>';
   document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.seg===seg));
   const vis=x=>seg==='shared'?!x.owner:x.owner===me,list=open.filter(vis),loose=list.filter(t=>!t.project),nod=loose.filter(t=>!t.date),dated=loose.filter(t=>t.date),ps=projs.filter(vis).sort((a,b)=>a.name.localeCompare(b.name)),done=todos.filter(t=>mineT(t)&&t.done&&vis(t)).sort((a,b)=>b.done.localeCompare(a.done)).slice(0,30),sent=seg==='mine'?todos.filter(t=>t.sender===me&&t.owner&&t.owner!==me&&!(t.done&&t.done<key(plus(new Date(),-7)))):[];
+  const cnt=p=>open.filter(t=>t.project===p.id).length,pl=(h,l,me2)=>`<h3>${h}<button data-a="pnew" data-s="${me2?'mine':'shared'}" aria-label="New project">+</button></h3>`+l.map(p=>`<button class="pj${me2?' me':''}" data-pj="${esc(p.id)}"${mode==='proj'&&pid===p.id?' aria-current="page"':''}><b></b><span>${esc(p.name)}</span><small>${cnt(p)||''}</small></button>`).join('');
+  const az=(a,b)=>a.name.localeCompare(b.name);$('sp').innerHTML=pl('My projects',projs.filter(p=>p.owner===me).sort(az),1)+pl('Shared projects',projs.filter(p=>!p.owner).sort(az),0);
+  const nt=open.filter(t=>t.date&&t.date<=today).length;$('ntd').textContent=nt||'';$('nib').textContent=open.filter(t=>!t.project).length||'';
+  const pp=projs.find(p=>p.id===pid);if(pp){const l=open.filter(t=>t.project===pp.id),dn=todos.filter(t=>mineT(t)&&t.done&&t.project===pp.id).sort((a,b)=>b.done.localeCompare(a.done)).slice(0,30),po=$('pj').querySelector('details')?.open;
+    $('pj').innerHTML=`<div class="hd"><span class="pm">${pp.owner?pp.always?'Always private':'Only me':'Shared, both of you'} · ${l.length} to do</span><button data-a="new" data-p="${esc(pp.id)}">Add job</button><button data-a="pedit" data-i="${esc(pp.id)}">Edit</button></div>${l.map(t=>item(t,'p')).join('')||'<p class="no">All done.</p>'}`
+      +(dn.length?`<details${po?' open':''}><summary>Completed (${dn.length})</summary>${dn.map(t=>`<div class="tk"><button class="ck on" data-a="undone" data-i="${esc(t.id)}" aria-label="Put back ${esc(t.title)}"></button><span class="tt"><s>${esc(t.title)}</s></span><button class="mo" data-a="del" data-i="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">&#10005;</button></div>`).join('')}</details>`:'')}
   const isOpen=$('ib').querySelector('details')?.open;
   $('ib').innerHTML=`<div class="hd"><h2>To do</h2><button data-a="new">Add to-do</button></div>${nod.map(t=>item(t,'i')).join('')||'<p class="no">Nothing without a date.</p>'}`
     +(dated.length?`<h2>With a date</h2>${dated.map(t=>item(t,'i')).join('')}`:'')
@@ -166,7 +188,7 @@ $('pdel').onclick=()=>{const n=todos.filter(t=>t.project===pedit.id).length;if(!
 $('seg').onclick=e=>{const b=e.target.closest('[data-seg]');if(b){seg=b.dataset.seg;draw()}};
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=todos.find(x=>x.id===b.dataset.i);
   if(a==='more'){const w=b.closest('.sw2');return w.scrollTo({left:w.scrollLeft>10?0:w.scrollWidth,behavior:'smooth'})}
-  if(a==='new')return openTodo(null,b.dataset.d?key(new Date()):'',b.dataset.p||'');if(a==='pnew')return openProj(null);if(a==='pedit')return openProj(projs.find(p=>p.id===b.dataset.i));if(!t)return;
+  if(a==='new')return openTodo(null,b.dataset.d?key(new Date()):'',b.dataset.p||(mode==='proj'?pid:''));if(a==='pnew'){if(b.dataset.s)seg=b.dataset.s;return openProj(null)}if(a==='pedit')return openProj(projs.find(p=>p.id===b.dataset.i));if(!t)return;
   if(a==='edit')openTodo(t);else if(a==='done')upd(t,{done:key(new Date())},`Completed “${t.title}”.`);else if(a==='undone')upd(t,{done:''},'Put back.');else if(a==='tom')upd(t,{date:key(plus(new Date(),1))},'Moved to tomorrow.');
   else if(a==='when'){wid=t.id;$('wdate').value=t.date||key(plus(new Date(),1));$('werr').textContent='';$('wdlg').showModal()}else if(a==='del')delTodo(t,'msg');else if(a==='yes')run(()=>store.todo({...t,state:'open'}),t.date?'Accepted.':'Accepted. It is in your Inbox.','msg');else if(a==='no')run(()=>store.todo({...t,state:'declined'}),'Declined.','msg');else if(a==='unsend')run(()=>store.delTodo(t.id),'Removed.','msg')});
 function say(t,undo){clearTimeout(hush);$('msg').textContent=t;if(undo||/^(Saved|Restored|Names|Put|Accepted|Declined|Sent|Removed)/.test(t))hush=setTimeout(()=>$('msg').textContent='',undo?10000:2500);if(undo){const b=document.createElement('button');b.textContent='Undo';b.onclick=()=>{b.disabled=true;undo()};$('msg').append(b)}}
@@ -203,7 +225,7 @@ $('nf').onsubmit=e=>{e.preventDefault();const l=names.map((x,i)=>$('n'+i).value.
 $('grid').onclick=$('tl').onclick=e=>{const v=e.target.closest('[data-id]'),n=e.target.closest('[data-new]');if(v){const x=evs.find(q=>q.id===v.dataset.id);if(x)open(x,v.dataset.k)}else if(n)open(null,n.dataset.new)};
 $('add').onclick=()=>mode==='inbox'?openTodo(null):open(null,key(mode==='week'&&key(mon(cur))!==key(mon(new Date()))?mon(cur):new Date()));
 const step=n=>{cur=mode==='month'?new Date(cur.getFullYear(),cur.getMonth()+n,1):plus(cur,7*n);draw()};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);document.querySelector('nav').onclick=e=>{const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;if(v===mode||v==='today')cur=new Date();mode=v;draw();scrollTo(0,0)};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('sadd').onclick=()=>open(null,key(new Date()));document.querySelector('nav').onclick=e=>{const j=e.target.closest('[data-pj]');if(j){pid=j.dataset.pj;mode='proj';draw();return scrollTo(0,0)}const v=e.target.closest('[data-v]')?.dataset.v;if(!v)return;if(v===mode||v==='today')cur=new Date();mode=v;draw();scrollTo(0,0)};
 const gotEvents=l=>{if(!loaded)say('');loaded=true;evs=l.filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));draw()},gotNames=n=>{if(Array.isArray(n)&&n[0]){names=fill(n);draw()}};
 const F=['fscope','ftitle','fdate','fend','ftime','fetime','frep','funtil','fnote'],hot=window.claude?.hot;
 hot?.snapshot?.(()=>({cur:key(cur),mode,off:[...off],form:$('dlg').open?{edit,occ,all:$('fall').checked,priv:$('fpriv').checked,hide:$('fhide').checked,pick:[...pick],v:F.map(i=>$(i).value)}:null}));
@@ -211,7 +233,7 @@ const start=s=>{if(s?.cur){cur=par(s.cur);mode=s.mode;off=new Set(s.off)}draw();
 hot?.ready?hot.ready(start):start(hot?.data);
 
 // Phones keep an old copy of the page. When the app is opened, load the newest one. Raise VER with every change.
-const VER='2026-12-22-2';let checked=0;
+const VER='2026-12-23-1';let checked=0;
 async function update(){if(window.claude||Date.now()-checked<60000||document.querySelector('dialog[open]')||$('lpass').value)return;checked=Date.now();
   try{const t=await(await fetch(location.pathname+'?check='+Date.now(),{cache:'no-store'})).text(),v=t.match(/const VER='([\w-]+)'/)?.[1];
     if(v&&v!==VER&&!location.search.includes(v)&&!document.querySelector('dialog[open]')&&!$('lpass').value)location.replace(location.pathname+'?v='+v)}catch(x){}}
